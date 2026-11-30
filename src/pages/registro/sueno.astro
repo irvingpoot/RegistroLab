@@ -247,8 +247,27 @@ if (Astro.request.method === "POST") {
 
                         <div class="flex flex-col md:flex-row gap-4 md:gap-7">
                             <div class="flex grow flex-col md:w-1/2"> 
-                                <label for="fecha_nacimiento" class="text-lg font-medium text-gray-300">Fecha de Nacimiento:</label>
-                                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all" style="color-scheme: dark;">
+                                <label for="nac_dia" class="text-lg font-medium text-gray-300">Fecha de Nacimiento:</label>
+                                <div id="grupo-nacimiento" class="mt-1 flex gap-2">
+                                    <input type="text" id="nac_dia" inputmode="numeric" maxlength="2" placeholder="Día" autocomplete="bday-day" aria-label="Día de nacimiento" class="w-20 text-center p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+                                    <select id="nac_mes" autocomplete="bday-month" aria-label="Mes de nacimiento" class="min-w-0 grow p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all appearance-none">
+                                        <option class="bg-gray-900 text-gray-400" value="" disabled selected>Mes</option>
+                                        <option class="bg-gray-900" value="01">Enero</option>
+                                        <option class="bg-gray-900" value="02">Febrero</option>
+                                        <option class="bg-gray-900" value="03">Marzo</option>
+                                        <option class="bg-gray-900" value="04">Abril</option>
+                                        <option class="bg-gray-900" value="05">Mayo</option>
+                                        <option class="bg-gray-900" value="06">Junio</option>
+                                        <option class="bg-gray-900" value="07">Julio</option>
+                                        <option class="bg-gray-900" value="08">Agosto</option>
+                                        <option class="bg-gray-900" value="09">Septiembre</option>
+                                        <option class="bg-gray-900" value="10">Octubre</option>
+                                        <option class="bg-gray-900" value="11">Noviembre</option>
+                                        <option class="bg-gray-900" value="12">Diciembre</option>
+                                    </select>
+                                    <input type="text" id="nac_anio" inputmode="numeric" maxlength="4" placeholder="Año" autocomplete="bday-year" aria-label="Año de nacimiento" class="w-24 text-center p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+                                </div>
+                                <input type="hidden" id="fecha_nacimiento" name="fecha_nacimiento">
                             </div>
                             <div class="flex grow flex-col md:w-1/2"> 
                                 <label for="genero" class="text-lg font-medium text-gray-300">Género:</label>
@@ -859,6 +878,45 @@ if (Astro.request.method === "POST") {
             });
         }
 
+        const nacDia = document.getElementById('nac_dia') as HTMLInputElement;
+        const nacMes = document.getElementById('nac_mes') as HTMLSelectElement;
+        const nacAnio = document.getElementById('nac_anio') as HTMLInputElement;
+        const nacHidden = document.getElementById('fecha_nacimiento') as HTMLInputElement;
+        const camposNac = [nacDia, nacMes, nacAnio];
+        const CLASES_ERROR = ['border-red-500', 'ring-1', 'ring-red-500'];
+
+        function sincronizarNacimiento(): 'vacia' | 'valida' | 'invalida' {
+            nacHidden.value = '';
+            const d = nacDia.value.trim();
+            const m = nacMes.value;
+            const a = nacAnio.value.trim();
+            if (!d && !m && !a) return 'vacia';
+            if (!d || !m || a.length !== 4) return 'invalida';
+
+            const dia = Number(d), mes = Number(m), anio = Number(a);
+            if (anio < 1900) return 'invalida';
+            const f = new Date(anio, mes - 1, dia);
+            const existe = f.getFullYear() === anio && f.getMonth() === mes - 1 && f.getDate() === dia;
+            if (!existe || f > new Date()) return 'invalida';
+
+            nacHidden.value = `${a}-${m}-${d.padStart(2, '0')}`;
+            return 'valida';
+        }
+
+        [nacDia, nacAnio].forEach((el) =>
+            el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); })
+        );
+        camposNac.forEach((el) =>
+            el.addEventListener('input', () => {
+                sincronizarNacimiento();
+                camposNac.forEach((c) => c.classList.remove(...CLASES_ERROR));
+            })
+        );
+        nacMes.addEventListener('change', () => {
+            sincronizarNacimiento();
+            camposNac.forEach((c) => c.classList.remove(...CLASES_ERROR));
+        });
+
         const form = document.getElementById('form-registro') as HTMLFormElement;
         const modalErrores = document.getElementById('modal-errores') as HTMLDialogElement;
         const listaErrores = document.getElementById('lista-errores');
@@ -887,6 +945,11 @@ if (Astro.request.method === "POST") {
                         }, { once: true });
                     }
                 });
+
+                if (sincronizarNacimiento() === 'invalida') {
+                    camposFaltantes.push('Fecha de Nacimiento (incompleta o no válida)');
+                    camposNac.forEach((c) => c.classList.add(...CLASES_ERROR));
+                }
 
                 if (camposFaltantes.length > 0) {
                     e.preventDefault();

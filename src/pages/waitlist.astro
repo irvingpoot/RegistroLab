@@ -17,7 +17,7 @@
  *    QR/enlace). El enlace apunta a /espera (página pública, ver
  *    espera.astro). Esos registros entran al final y se marcan con la
  *    etiqueta "Formulario" (campo `origen`).
- * 5. Agendar: enlaza a /nueva-cita con nombre, teléfono y motivo ya llenados. Al
+ * 5. Agendar: enlaza a /nueva-cita con nombre, teléfono y observaciones ya llenados. Al
  *    guardar la cita, nueva-cita elimina al paciente de esta lista (parámetro `espera`).
  *
  * La lógica de acceso a datos vive en: src/services/lista-espera.service.ts
@@ -39,7 +39,7 @@ import {
 } from "../services/lista-espera.service";
 
 const MENSAJES_ERROR: Record<string, string> = {
-    validacion: "Completa nombre, número y motivo de consulta.",
+    validacion: "Completa nombre, número y motivo/observaciones.",
     guardar: "No se pudo guardar. Inténtalo de nuevo.",
     eliminar: "No se pudo eliminar al paciente. Inténtalo de nuevo.",
     carga: "No se pudo cargar la lista de espera. Recarga la página.",
@@ -120,7 +120,7 @@ const hrefAgendar = (p: PacienteEspera) =>
     `/nueva-cita?${new URLSearchParams({
         nombre: p.nombre,
         telefono: p.telefono,
-        sintoma: p.motivo,
+        observaciones: p.motivo,
         espera: p.id,
     })}`;
 
@@ -213,7 +213,7 @@ const CAMPO =
                     <span>Turno</span>
                     <span>Paciente</span>
                     <span>Número</span>
-                    <span>Motivo de consulta</span>
+                    <span>Motivo/Observaciones</span>
                     <span></span>
                 </div>
 
@@ -333,7 +333,7 @@ const CAMPO =
                         <input type="tel" id="espera-telefono" name="telefono" required maxlength="30" inputmode="tel" autocomplete="off" class={CAMPO} />
                     </div>
                     <div>
-                        <label for="espera-motivo" class="text-sm font-medium text-gray-300">Motivo de consulta <span class="text-red-500">*</span></label>
+                        <label for="espera-motivo" class="text-sm font-medium text-gray-300">Motivo/Observaciones <span class="text-red-500">*</span></label>
                         <textarea id="espera-motivo" name="motivo" required maxlength="300" rows="3" class={`${CAMPO} resize-y`}></textarea>
                     </div>
                 </div>
