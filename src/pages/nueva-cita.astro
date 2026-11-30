@@ -9,7 +9,7 @@
  * como UTC-6 (Mérida) al agregarle el offset manual antes de guardar en UTC.
  * 3. Auditoría Automática: Captura el nombre del usuario en sesión (`Astro.locals`)
  * para llenar el campo `registrado_por` sin intervención manual.
- * 4. Lista de espera: si llega desde /waitlist (query `nombre`, `telefono`, `sintoma`
+ * 4. Lista de espera: si llega desde /waitlist (query `nombre`, `telefono`, `observaciones`
  * y `espera`), el formulario viene prellenado y, al guardar la cita, el paciente
  * se elimina de la lista de espera (los demás turnos suben solos).
  * * UI:
@@ -38,7 +38,7 @@ const esperaId = Astro.url.searchParams.get("espera") ?? "";
 const prefill = {
     nombre:   Astro.url.searchParams.get("nombre")   ?? "",
     telefono: Astro.url.searchParams.get("telefono") ?? "",
-    sintoma:  Astro.url.searchParams.get("sintoma")  ?? "",
+    observaciones: Astro.url.searchParams.get("observaciones") ?? "",
 };
 
 let listaPsicologos: string[] = [];
@@ -182,7 +182,7 @@ const listaInhabiles = await getDiasBloqueadosDesdeHoy();
                         </div>
                         <div class="flex grow flex-col">
                             <label for="sintoma" class="text-lg font-medium text-gray-300">Motivo de consulta:</label>
-                            <input type="text" id="sintoma" name="sintoma" value={prefill.sintoma} class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all">
+                            <input type="text" id="sintoma" name="sintoma" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all">
                         </div>
                     </div>
                 </div>
@@ -275,7 +275,7 @@ const listaInhabiles = await getDiasBloqueadosDesdeHoy();
 
                     <div class="flex flex-col mt-4">
                         <label for="observaciones" class="text-lg font-medium text-gray-300">Observaciones:</label>
-                        <textarea id="observaciones" name="observaciones" rows="3" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all"></textarea>
+                        <textarea id="observaciones" name="observaciones" rows="3" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all">{prefill.observaciones}</textarea>
                     </div>
                 </div>
 
