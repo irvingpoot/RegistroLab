@@ -1,0 +1,105 @@
+---
+/**
+ * @file components/registro/sueno/HabitosSueno.astro
+ * @description Sección Hábitos y patrones del registro de sueño (horarios, siesta, ejercicio). Los bloques sí/no los maneja utils/client/registro/condicionales.ts.
+ */
+
+import SeccionRegistro from "../SeccionRegistro.astro";
+import "../../../styles/registro.css";
+---
+
+<SeccionRegistro titulo="Hábitos y patrones">
+    <div class="flex flex-col space-y-6">
+        <div class="flex flex-col">
+            <label class="text-lg font-medium text-gray-300 mb-2">¿Dónde duerme?</label>
+            <div class="flex flex-wrap gap-6 p-3 border border-gray-700 bg-gray-900/50 rounded-lg">
+                <label class="flex items-center gap-2 cursor-pointer hover:text-blue-400 transition"><input type="radio" name="donde_duerme" value="cama" class="accent-blue-500 w-4 h-4" required> Cama</label>
+                <label class="flex items-center gap-2 cursor-pointer hover:text-blue-400 transition"><input type="radio" name="donde_duerme" value="hamaca" class="accent-blue-500 w-4 h-4" required> Hamaca</label>
+                <label class="flex items-center gap-2 cursor-pointer hover:text-blue-400 transition"><input type="radio" name="donde_duerme" value="ambas" class="accent-blue-500 w-4 h-4" required> Ambas</label>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
+            <div class="flex flex-col gap-4">
+                <label class="text-lg font-medium text-gray-300 border-b border-gray-700 pb-1">Ciclo de Sueño</label>
+            
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="flex flex-col">
+                        <label for="hora_acostarse" class="text-xs text-gray-400 mb-1">Hora que se acuesta</label>
+                        <input type="time" id="hora_acostarse" name="hora_acostarse" class="p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all" style="color-scheme: dark;">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label for="hora_dormir" class="text-xs text-gray-400 mb-1">Hora que se duerme</label>
+                        <input type="time" id="hora_dormir" name="hora_dormir" class="p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all" style="color-scheme: dark;">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label for="hora_despertar" class="text-xs text-gray-400 mb-1">Hora que despierta</label>
+                        <input type="time" id="hora_despertar" name="hora_despertar" class="p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all" style="color-scheme: dark;">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label for="hora_levantarse" class="text-xs text-gray-400 mb-1">Hora que se levanta</label>
+                        <input type="time" id="hora_levantarse" name="hora_levantarse" class="p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all" style="color-scheme: dark;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Se despierta por las noches?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="despierta_noche" value="si" class="accent-blue-500 trigger-condicional" data-target="div_que_despierta"> Sí</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="despierta_noche" value="no" class="accent-blue-500 trigger-condicional" data-target="div_que_despierta"> No</label>
+            </div>
+        
+            <div id="div_que_despierta" class="hidden mt-3 animate-fade-in-down">
+                <label for="que_despierta" class="text-sm font-medium text-blue-300 block mb-1">¿Qué lo despierta?</label>
+                <input type="text" id="que_despierta" name="que_despierta" class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" placeholder="Ej. Ruido, ganas de orinar...">
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300 mb-2">¿Padece somnolencia?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="somnolencia" value="si" class="accent-blue-500"> Sí</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="somnolencia" value="no" class="accent-blue-500"> No</label>
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Toma siestas?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="siesta" value="si" class="accent-blue-500 trigger-condicional" data-target="div_datos_siesta"> Sí</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="siesta" value="no" class="accent-blue-500 trigger-condicional" data-target="div_datos_siesta"> No</label>
+            </div>
+
+            <div id="div_datos_siesta" class="hidden mt-3 animate-fade-in-down">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="dias_siesta" class="text-sm font-medium text-blue-300 block mb-1">¿Cuántos días a la semana?</label>
+                        <input type="number" id="dias_siesta" name="dias_siesta" min="1" max="7" class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white">
+                    </div>
+                    <div>
+                        <label for="tiempo_siesta" class="text-sm font-medium text-blue-300 block mb-1">Duración:</label>
+                        <input type="text" id="tiempo_siesta" name="tiempo_siesta" class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white" placeholder="Ej. 1 hora">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Realiza ejercicio?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ejercicio" value="si" class="accent-blue-500 trigger-condicional" data-target="div_horas_ejercicio"> Sí</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ejercicio" value="no" class="accent-blue-500 trigger-condicional" data-target="div_horas_ejercicio"> No</label>
+            </div>
+
+            <div id="div_horas_ejercicio" class="hidden mt-3 animate-fade-in-down">
+                <label for="horas_ejercicio" class="text-sm font-medium text-blue-300 block mb-1">Horas a la semana (HH:MM):</label>
+                <input type="text" id="horas_ejercicio" name="horas_ejercicio" class="w-full md:w-1/2 p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white" placeholder="Ej. 2:30">
+            </div>
+        </div>
+    </div>
+</SeccionRegistro>

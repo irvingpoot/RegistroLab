@@ -1,0 +1,53 @@
+---
+/**
+ * @file components/registro/TablaEscalas.astro
+ * @description Tabla "Puntajes y Escalas": una fila por escala con columnas Pre / Inter / Post.
+ * Los campos se llaman `<escala>_pre`, `<escala>_inter` y `<escala>_post`.
+ *
+ * Props:
+ * - escalas: lista de escalas (p. ej. ESCALAS_SUENO de data/escalas-sueno.ts).
+ * - titulo:  encabezado de la sección.
+ */
+
+import SeccionRegistro from "./SeccionRegistro.astro";
+
+interface Props {
+    escalas: readonly string[];
+    titulo?: string;
+}
+
+const { escalas, titulo = "Puntajes y Escalas" } = Astro.props;
+---
+
+<SeccionRegistro titulo={titulo} ancho="5xl">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="text-gray-400 text-xs uppercase border-b border-gray-700">
+                    <th class="py-3 font-medium">Prueba / Escala</th>
+                    <th class="py-3 font-medium text-center text-blue-400">Pre</th>
+                    <th class="py-3 font-medium text-center text-purple-400">Inter</th>
+                    <th class="py-3 font-medium text-center text-emerald-400">Post</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-800">
+                {escalas.map((score) => (
+                    <tr class="hover:bg-gray-800/30 transition-colors">
+                        <td class="py-3 px-4 font-medium text-gray-300 capitalize">
+                            {score.replace(/_/g, ' ')}
+                        </td>
+                        <td class="p-2">
+                            <input type="number" name={`${score}_pre`} placeholder="-" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-blue-500 focus:outline-none" />
+                        </td>
+                        <td class="p-2">
+                            <input type="number" name={`${score}_inter`} placeholder="-" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-purple-500 focus:outline-none" />
+                        </td>
+                        <td class="p-2">
+                            <input type="number" name={`${score}_post`} placeholder="-" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-emerald-500 focus:outline-none" />
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+</SeccionRegistro>

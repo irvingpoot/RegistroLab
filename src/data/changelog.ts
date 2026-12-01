@@ -1,4 +1,4 @@
-export const currentVersion = "4.5.0";
+export const currentVersion = "4.6.0";
 
 export const isMajorUpdate = true;
 
@@ -12,38 +12,34 @@ type Changes = {
 
 export const changes: Changes[] = [
     {
-        title: "Múltiples citas independientes",
-        description: "Se implementó una página para crear múltiples citas independientes, cada una con sus propios datos: paciente, servicio, fecha y hora.",
+        title: "Registro de fecha de nacimiento de paciente",
+        description: "Se implementó un selector de mes para la fecha de nacimiento del paciente, permitiendo una selección más precisa y rápida.",
         type: "feature"
     },
     {
-        title: "Validaciones del formulario de nueva cita",
-        description: "Se corrigió un detalle en el que las validaciones no se estaban aplicando correctamente en algunos casos y los errores no se podían visualizar correctamente.",
+        title: "Botón de subida rápida",
+        description: "Se implementó un botón para subir al inicio de la página para permitir una navegación más eficiente en la página.",
+        type: "feature"
+    },
+    {
+        title: "Guión de entrevista",
+        description: "Se corrigieron errores gramaticales y de redacción en el guión de la entrevista.",
         type: "fix"
     },
     {
-        title: "Permisos de usuario",
-        description: "Se corrigieron los permisos de algunos roles que podría causar conflictos en la navegación del usuario.",
+        title: "Restructuración de la página de registro de sueño",
+        description: "Se reestructuró la página de registro de sueño para mejorar el rendimiento de la página.",
         type: "fix"
     },
     {
-        title: "Optimizaciones generales",
-        description: "Se realizaron optimizaciones generales en el código para mejorar el tiempo de carga en algunas páginas.",
-        type: "fix"
-    },
-    {
-        title: "Manuales",
-        description: "Se rediseñó la página de manuales para mejorar la experiencia del usuario y la consistencia visual.",
+        title: "Estilo del modal de confirmación de registro",
+        description: "Se mejoró el estilo del modal de confirmación de registro para que sea más atractivo.",
         type: "style"
-    },
+    }
+    ,
     {
-        title: "Modal de alertas y confirmaciones",
-        description: "Se rediseñaron los modales de alertas y confirmaciones para mejorar la experiencia del usuario y la consistencia visual.",
-        type: "style"
-    },
-    {
-        title: "Página 404",
-        description: "Se rediseñó la página de error 404 para alinearse con el nuevo diseño del dashboard.",
+        title: "Estilo del modal de error de registro",
+        description: "Se mejoró el estilo del modal de error de registro para que sea más visualmente útil.",
         type: "style"
     }
 ];

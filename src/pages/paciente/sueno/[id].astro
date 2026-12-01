@@ -15,6 +15,7 @@
 
 import Layout from "../../../layouts/Layout.astro";
 import ReturnButton from "../../../components/ReturnButton.astro";
+import BotonSubir from "../../../components/BotonSubir.astro";
 
 import ExpedienteHeader from "../../../components/expediente/ExpedienteHeader.astro";
 import ExpedienteNav from "../../../components/expediente/ExpedienteNav.astro";
@@ -132,6 +133,8 @@ const NAV_LINKS = [
             <ZonaPeligro />
         </div>
     </main>
+
+    <BotonSubir />
 
     <ModalPuntajes
         paciente={paciente}
