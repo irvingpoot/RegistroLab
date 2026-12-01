@@ -1,4 +1,4 @@
-export const currentVersion = "4.5.0";
+export const currentVersion = "4.6.0";
 
 export const isMajorUpdate = true;
 
