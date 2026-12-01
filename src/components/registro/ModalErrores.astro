@@ -1,0 +1,166 @@
+---
+/**
+ * @file components/registro/ModalErrores.astro
+ * @description Modal "Faltan datos obligatorios" de los formularios de registro.
+ * Comparte el lenguaje visual de ModalExito y AlertModal (panel oscuro tintado con acento
+ * vía --a / --t; aquí en tono rosa/rojo).
+ *
+ * Lo llena utils/client/registro/validacion-envio.ts (ids: modal-errores, lista-errores).
+ * Sigue siendo un <dialog> nativo: showModal() aporta el foco atrapado y el cierre con Escape.
+ */
+---
+
+<dialog id="modal-errores" aria-labelledby="errores-titulo" class="errores-dialog">
+    <div class="relative px-6 pt-7 pb-6 sm:px-7">
+        <div class="flex items-start gap-4">
+            <span class="errores-chip" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                </svg>
+            </span>
+
+            <div class="min-w-0 flex-1 pt-0.5">
+                <p class="errores-eyebrow text-xs font-semibold uppercase tracking-[0.2em]">Formulario incompleto</p>
+                <h3 id="errores-titulo" class="mt-1 text-2xl font-bold leading-tight text-white">Faltan datos obligatorios</h3>
+                <p class="mt-2 text-[0.9375rem] leading-relaxed text-gray-300">Completa los siguientes campos para continuar:</p>
+            </div>
+        </div>
+
+        <ul id="lista-errores" class="errores-lista mt-5"></ul>
+
+        <button
+            type="button"
+            id="modal-errores-cerrar"
+            class="errores-btn mt-6 w-full cursor-pointer rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors"
+        >
+            Entendido
+        </button>
+    </div>
+</dialog>
+
+<style>
+    .errores-dialog {
+        --a: 244 63 94;
+        --t: 253 164 175;
+        --b: 225 29 72;
+        --bh: 244 63 94;
+
+        margin: auto;
+        padding: 0;
+        width: min(28rem, calc(100% - 2rem));
+        overflow: hidden;
+        text-align: left;
+        color: #fff;
+        border: 1px solid rgb(var(--a) / .3);
+        border-radius: 1.5rem;
+        background:
+            radial-gradient(110% 80% at 0% 0%, rgb(var(--a) / .18), transparent 60%),
+            #0f172a;
+        box-shadow:
+            0 24px 60px -12px rgb(0 0 0 / .75),
+            0 0 70px -30px rgb(var(--a) / .45),
+            0 0 0 1px rgb(255 255 255 / .02) inset;
+    }
+    .errores-dialog::backdrop {
+        background: rgb(5 7 13 / .75);
+        backdrop-filter: blur(4px);
+    }
+    .errores-dialog::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgb(var(--t)), transparent);
+        opacity: .8;
+        pointer-events: none;
+    }
+
+    .errores-eyebrow { color: rgb(var(--t)); }
+
+    .errores-chip {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 1rem;
+        background: rgb(var(--a) / .18);
+        color: rgb(var(--t));
+        box-shadow: 0 0 0 1px rgb(var(--a) / .25) inset, 0 8px 24px -8px rgb(var(--a) / .55);
+    }
+
+    .errores-lista {
+        max-height: 14rem;
+        overflow-y: auto;
+        padding: .375rem;
+        list-style: none;
+        border: 1px solid rgb(var(--a) / .2);
+        border-radius: .75rem;
+        background: rgb(var(--a) / .08);
+        scrollbar-width: thin;
+        scrollbar-color: rgb(var(--a) / .4) transparent;
+    }
+    .errores-lista :global(li) {
+        display: flex;
+        align-items: center;
+        gap: .625rem;
+        padding: .4375rem .625rem;
+        font-size: .875rem;
+        line-height: 1.35;
+        color: rgb(255 228 230);
+        list-style: none;
+        border-radius: .5rem;
+    }
+    .errores-lista :global(li + li) { margin-top: 1px; }
+    .errores-lista :global(li)::before {
+        content: "";
+        flex-shrink: 0;
+        width: .375rem;
+        height: .375rem;
+        border-radius: 9999px;
+        background: rgb(var(--t));
+        box-shadow: 0 0 8px rgb(var(--a) / .8);
+    }
+    .errores-lista :global(li.list-none)::before { display: none; }
+    .errores-lista :global(li.list-none) { color: rgb(var(--t)); padding-left: .625rem; }
+
+    .errores-btn {
+        background: rgb(var(--b));
+        color: #fff;
+    }
+    .errores-btn:hover { background: rgb(var(--bh)); }
+    .errores-btn:focus-visible {
+        outline: 2px solid rgb(var(--t));
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .errores-dialog[open] { animation: errores-pop .28s cubic-bezier(.16, 1, .3, 1); }
+        .errores-dialog[open]::backdrop { animation: errores-fade .2s ease-out; }
+        .errores-dialog[open] .errores-chip { animation: errores-chip .5s cubic-bezier(.36, .07, .19, .97) .1s backwards; }
+    }
+    @keyframes errores-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes errores-pop {
+        from { opacity: 0; transform: translateY(10px) scale(.96); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes errores-chip {
+        0%   { transform: scale(.6); opacity: 0; }
+        40%  { transform: scale(1.05); opacity: 1; }
+        55%  { transform: rotate(-8deg); }
+        70%  { transform: rotate(7deg); }
+        85%  { transform: rotate(-4deg); }
+        100% { transform: none; }
+    }
+</style>
+
+<script>
+    const modal = document.getElementById("modal-errores") as HTMLDialogElement | null;
+    const btnCerrar = document.getElementById("modal-errores-cerrar");
+
+    btnCerrar?.addEventListener("click", () => modal?.close());
+
+    modal?.addEventListener("click", (e) => {
+        if (e.target === modal) modal.close();
+    });
+</script>

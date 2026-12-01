@@ -1,0 +1,60 @@
+---
+/**
+ * @file components/registro/sueno/AlteracionesSueno.astro
+ * @description Sección Alteraciones del sueño del registro de sueño.
+ */
+
+import SeccionRegistro from "../SeccionRegistro.astro";
+---
+
+<SeccionRegistro titulo="Alteraciones del sueño">
+    <div class="flex flex-col space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+        
+            <p class="col-span-full text-xs text-blue-300 font-bold uppercase tracking-wider mb-2 text-center md:text-right">
+                * Puedes seleccionar múltiples opciones
+            </p>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="insomnio" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Insomnio</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="respiracion" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Trastornos de la respiración</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="ritmo_circadiano" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Ritmo circadiano</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="movimiento" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Del movimiento</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="parasomnia" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Parasomnia</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="hipersomnia" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Hipersomnia</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="medicas_psiquiatricas" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Condiciones médicas/psiquiátricas</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
+                <input type="checkbox" name="alteracion_sueno" value="sustancias" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <span class="group-hover:translate-x-1 transition-transform">Uso de sustancias</span>
+            </label>
+
+        </div>
+    </div>
+</SeccionRegistro>

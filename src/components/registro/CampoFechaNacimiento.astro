@@ -1,0 +1,24 @@
+---
+/**
+ * @file components/registro/CampoFechaNacimiento.astro
+ * @description Fecha de nacimiento con día (texto), mes (selector) y año (texto).
+ *
+ * Al servidor llega `fecha_nacimiento` (YYYY-MM-DD) por el input oculto; la sincronización y la
+ * validación están en utils/client/registro/fecha-nacimiento.ts (ids: nac_dia, nac_mes, nac_anio).
+ */
+
+import { MESES } from "../../data/meses";
+---
+
+<label for="nac_dia" class="text-lg font-medium text-gray-300">Fecha de Nacimiento:</label>
+<div id="grupo-nacimiento" class="mt-1 flex gap-2">
+    <input type="text" id="nac_dia" inputmode="numeric" maxlength="2" placeholder="Día" autocomplete="bday-day" aria-label="Día de nacimiento" class="w-20 text-center p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+    <select id="nac_mes" autocomplete="bday-month" aria-label="Mes de nacimiento" class="min-w-0 grow p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all appearance-none">
+        <option class="bg-gray-900 text-gray-400" value="" disabled selected>Mes</option>
+        {MESES.map((mes) => (
+            <option class="bg-gray-900" value={mes.valor}>{mes.nombre}</option>
+        ))}
+    </select>
+    <input type="text" id="nac_anio" inputmode="numeric" maxlength="4" placeholder="Año" autocomplete="bday-year" aria-label="Año de nacimiento" class="w-24 text-center p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+</div>
+<input type="hidden" id="fecha_nacimiento" name="fecha_nacimiento">

@@ -42,7 +42,7 @@ export const categoriasEntrevista: CategoriaEntrevista[] = [
                 preguntas: [
                     "¿Toma algún medicamento?",
                     "¿Ha ido a consultar al otorrino/neumólogo/cardiólogo recientemente?",
-                    "¿Sufre de hipertensión/diabetes/insuficiencia cardiaca?"
+                    "¿Sufre de hipertensión/diabetes/insuficiencia cardíaca?"
                 ]
             },
             {
@@ -51,11 +51,11 @@ export const categoriasEntrevista: CategoriaEntrevista[] = [
                 preguntas: [
                     "¿Se siente cansado durante el día?",
                     "¿Siente que lucha contra las ganas de irse a dormir?",
-                    "¿Se puede dormir haciendo actividades monotonas?",
+                    "¿Se puede dormir haciendo actividades monótonas?",
                     "¿Alguna vez se ha quedado dormido manejando?",
                     "¿Alguna vez has sentido que se queda sin respiración durante la noche?, Ejemplificar si no entiende",
                     "¿Alguna vez se ha despertado por falta de aire?",
-                    "¿Despierta con la gardante irritada?",
+                    "¿Despierta con la garganta irritada?",
                     "¿Ronca?, ¿Todos los días?",
                     "¿Alguna vez lo ha despertado un ronquido?",
                     "Cuando ronca, ¿Lo pueden escuchar afuera de la habitación?"
@@ -81,7 +81,7 @@ export const categoriasEntrevista: CategoriaEntrevista[] = [
                     "Realizado siestas frecuentes",
                     "Pasado tiempo excesivo en la cama (sin intención de dormir)",
                     "Consumido regularmente productos que contienen alcohol, nicotina o cafeína, especialmente cerca del horario de dormir",
-                    "Realizado actividades estimulantes: mentales, físicas o emocionales cercana a la hora de dormir",
+                    "Realizado actividades estimulantes: mentales, físicas o emocionales cercanas a la hora de dormir",
                     "Usado la cama para otras actividades (Ej.: ver TV, leer, estudiar, comer, pensar o planificar)",
                     "Tenido un ambiente desagradable para dormir (poca oscuridad, ruidoso y poco ventilado)",
                     "¿Has mantenido alguno de estos hábitos durante más de un mes?"
