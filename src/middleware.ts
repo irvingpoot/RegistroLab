@@ -10,7 +10,7 @@
  *    (ej: /dashboard, /lista, /registro). Sin usuario, redirige al inicio (/).
  * 2. Redirección Inversa: si un usuario YA logueado entra a `/login`, va al `/dashboard`.
  * 3. Permisos por rol: si el rol no puede ver la ruta, vuelve al `/dashboard`.
- * 4. Sesión sin rol reconocido: va a `/sin-acceso`, una página pública. Antes se le mandaba a
+ * 4. Sesión sin rol reconocido, o con el rol `deshabilitado`: va a `/sin-acceso`, una página pública. Antes se le mandaba a
  *    `/dashboard`, que también exige rol, y el navegador caía en un bucle de redirecciones.
  */
 
@@ -55,9 +55,11 @@ function resolverRedireccion(p: {
         return protegida || pathname === RUTA_SIN_ACCESO ? "/" : null;
     }
 
-    if (pathname === "/login") return role ? "/dashboard" : RUTA_SIN_ACCESO;
+    const sinAcceso = !role || role === "deshabilitado";
 
-    if (!role) return protegida ? RUTA_SIN_ACCESO : null;
+    if (pathname === "/login") return sinAcceso ? RUTA_SIN_ACCESO : "/dashboard";
+
+    if (sinAcceso) return protegida ? RUTA_SIN_ACCESO : null;
 
     if (pathname === RUTA_SIN_ACCESO) return tieneAccesoRuta(role, "/dashboard") ? "/dashboard" : null;
 

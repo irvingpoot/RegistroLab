@@ -4,28 +4,19 @@
  * (pages/registro/sueno.astro) en los objetos que guarda `registro.service.ts`.
  *
  * No toca la base de datos: solo lee y transforma campos.
+ * Síntomas y puntajes extra (tablas 1:N, comunes con ánimo) están en utils/registro/comunes.ts;
+ * se re-exportan aquí para no romper los imports existentes.
  */
 
 import { getInt, getNum, getRaw, getStr, parseFarmacos, parsePuntajes } from "../form-data";
 import { calcularEdad } from "../edad";
 import { ESCALAS_SUENO } from "../../data/escalas-sueno";
 
-export interface SintomaRegistro {
-    sintoma: string;
-    temporalidad: string;
-    frecuencia: string;
-    gravedad: string;
-}
+export { construirSintomas, construirPuntajesExtra } from "./comunes";
+export type { SintomaRegistro, PuntajeExtraRegistro } from "./comunes";
 
-export interface PuntajeExtraRegistro {
-    nombre_prueba: string;
-    puntaje: number | null;
-}
-
-/** Registro maestro de la tabla `pacientes`. */
 export function construirPacienteSueno(data: FormData, registradoPor: string) {
     const fechaNacimiento = getRaw(data, "fecha_nacimiento");
-    // Hora HH:MM o null (un campo vacío o en blanco no debe llegar como "" a una columna time).
     const getHora = (campo: string) => getStr(data, campo) || null;
 
     return {
@@ -69,7 +60,6 @@ export function construirPacienteSueno(data: FormData, registradoPor: string) {
 
         antecedentes: getRaw(data, "antecedentes"),
 
-        // Primer síntoma (los demás van a `pacientes_sintomas`, ver construirSintomas).
         sintoma: getRaw(data, "sintoma"),
         temporalidad: getRaw(data, "temporalidad"),
         frecuencia: getRaw(data, "frecuencia"),
@@ -83,32 +73,4 @@ export function construirPacienteSueno(data: FormData, registradoPor: string) {
 
         registrado_por: registradoPor,
     };
-}
-
-/** Filas para `pacientes_sintomas` (sin `paciente_id`; lo agrega el service). */
-export function construirSintomas(data: FormData): SintomaRegistro[] {
-    const sintomas = data.getAll("sintoma");
-    const temporalidades = data.getAll("temporalidad");
-    const frecuencias = data.getAll("frecuencia");
-    const gravedades = data.getAll("gravedad");
-
-    return sintomas.map((sintoma, index) => ({
-        sintoma: sintoma.toString(),
-        temporalidad: temporalidades[index]?.toString() || "",
-        frecuencia: frecuencias[index]?.toString() || "",
-        gravedad: gravedades[index]?.toString() || "",
-    }));
-}
-
-export function construirPuntajesExtra(data: FormData): PuntajeExtraRegistro[] {
-    const nombres = data.getAll("extra_prueba_nombre");
-    const valores = data.getAll("extra_prueba_valor");
-
-    return nombres
-        .map((nombre, index): PuntajeExtraRegistro | null => {
-            if (!nombre.toString().trim()) return null;
-            const valor = valores[index] ? parseInt(valores[index].toString()) : null;
-            return { nombre_prueba: nombre.toString(), puntaje: valor };
-        })
-        .filter((item): item is PuntajeExtraRegistro => item !== null);
 }

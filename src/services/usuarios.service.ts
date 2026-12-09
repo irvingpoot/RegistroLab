@@ -39,8 +39,8 @@ export async function crearUsuario(
     astroContext: ClerkContext,
     datos: { nombre: string; apellido: string; username: string; password: string; rol: Rol; puedeAtender: boolean },
 ): Promise<void> {
-    if (datos.rol === "admin") {
-        throw new Error("El rol admin no se asigna desde este panel.");
+    if (datos.rol === "admin" || datos.rol === "deshabilitado") {
+        throw new Error("Ese rol no se asigna al crear un usuario.");
     }
 
     const client = clerkClient(astroContext);
@@ -59,17 +59,21 @@ export async function actualizarUsuario(
     datos: { username: string; rol: Rol; puedeAtender: boolean },
 ): Promise<void> {
     const client = clerkClient(astroContext);
+    const objetivo = await client.users.getUser(userId);
+    const rolActual = objetivo.publicMetadata?.role;
 
-    if (datos.rol === "admin") {
-        const objetivo = await client.users.getUser(userId);
-        if (objetivo.publicMetadata?.role !== "admin") {
-            throw new Error("El rol admin no se asigna desde este panel.");
-        }
+    if (rolActual === "admin" && datos.rol !== "admin") {
+        throw new Error("No puedes cambiar el rol de un usuario admin desde este panel.");
     }
+    if (rolActual !== "admin" && datos.rol === "admin") {
+        throw new Error("El rol admin no se asigna desde este panel.");
+    }
+
+    const puedeAtender = datos.rol === "deshabilitado" ? false : datos.puedeAtender;
 
     await client.users.updateUser(userId, { username: datos.username });
     await client.users.updateUserMetadata(userId, {
-        publicMetadata: { role: datos.rol, puedeAtender: datos.puedeAtender },
+        publicMetadata: { role: datos.rol, puedeAtender },
     });
 }
 

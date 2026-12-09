@@ -7,6 +7,8 @@
  * Props:
  * - escalas: lista de escalas (p. ej. ESCALAS_SUENO de data/escalas-sueno.ts).
  * - titulo:  encabezado de la sección.
+ * - etiquetas: nombre a mostrar por escala (si falta, se usa la clave sin guiones bajos).
+ * - sangriaEtiqueta: `true` (por defecto) deja padding a ambos lados de la etiqueta; `false` solo a la derecha.
  */
 
 import SeccionRegistro from "./SeccionRegistro.astro";
@@ -14,9 +16,15 @@ import SeccionRegistro from "./SeccionRegistro.astro";
 interface Props {
     escalas: readonly string[];
     titulo?: string;
+    etiquetas?: Record<string, string>;
+    sangriaEtiqueta?: boolean;
 }
 
-const { escalas, titulo = "Puntajes y Escalas" } = Astro.props;
+const { escalas, titulo = "Puntajes y Escalas", etiquetas = {}, sangriaEtiqueta = true } = Astro.props;
+
+const CLASE_ETIQUETA = sangriaEtiqueta
+    ? "py-3 px-4 font-medium text-gray-300 capitalize"
+    : "py-3 pr-4 font-medium text-gray-300 capitalize";
 ---
 
 <SeccionRegistro titulo={titulo} ancho="5xl">
@@ -33,8 +41,8 @@ const { escalas, titulo = "Puntajes y Escalas" } = Astro.props;
             <tbody class="text-sm divide-y divide-gray-800">
                 {escalas.map((score) => (
                     <tr class="hover:bg-gray-800/30 transition-colors">
-                        <td class="py-3 px-4 font-medium text-gray-300 capitalize">
-                            {score.replace(/_/g, ' ')}
+                        <td class={CLASE_ETIQUETA}>
+                            {etiquetas[score] ?? score.replace(/_/g, ' ')}
                         </td>
                         <td class="p-2">
                             <input type="number" name={`${score}_pre`} placeholder="-" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-blue-500 focus:outline-none" />

@@ -1,8 +1,7 @@
 /**
  * @file data/trastornos-animo.ts
- * @description Catálogo de trastornos del ánimo agrupados por categoría. Los valores deben
- * coincidir con los que guarda el formulario de registro en `pacientes.trastornos_animo`;
- * lo que no esté aquí se muestra como "Otros / Sin clasificar".
+ * @description Trastornos del estado de ánimo agrupados por categoría (checkboxes del registro de ánimo).
+ * Se guardan en `pacientes.trastornos_animo` con el texto exacto de cada opción.
  */
 
 export const GROUPS_TRASTORNOS = [
@@ -48,4 +47,4 @@ export const GROUPS_TRASTORNOS = [
             "Consumo de sustancias"
         ]
     }
-];
+] as const;
