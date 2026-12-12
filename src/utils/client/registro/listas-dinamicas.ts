@@ -3,34 +3,40 @@
  * @description Listas con N elementos del registro: síntomas y puntajes extra.
  */
 
+/**
+ * Síntomas: lista `#lista-sintomas` de `.sintoma-group` (renderizados por el servidor o clonados con
+ * `#btn-add-sintoma`). Se puede eliminar cualquier síntoma, pero siempre debe quedar al menos uno:
+ * el botón de eliminar solo se muestra cuando hay más de uno y, si aun así se intenta borrar el
+ * último, se avisa. Al agregar o eliminar se renumeran los títulos.
+ */
 export function initListaSintomas() {
     const btnAdd = document.getElementById("btn-add-sintoma");
     const lista = document.getElementById("lista-sintomas");
     if (!btnAdd || !lista) return;
 
-    const renumerar = () => {
-        lista.querySelectorAll(".sintoma-group").forEach((grupo, index) => {
+    const grupos = () => Array.from(lista.querySelectorAll<HTMLElement>(".sintoma-group"));
+
+    const actualizar = () => {
+        const todos = grupos();
+        todos.forEach((grupo, index) => {
             const titulo = grupo.querySelector(".sintoma-titulo");
             if (titulo) titulo.textContent = `Síntoma ${index + 1}`;
+            grupo.querySelector(".btn-delete-sintoma")?.classList.toggle("hidden", todos.length <= 1);
         });
     };
 
-    const activarEliminar = (card: HTMLElement) => {
-        const btnDelete = card.querySelector(".btn-delete-sintoma");
-        if (!btnDelete) return;
+    lista.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest(".btn-delete-sintoma");
+        const grupo = btn?.closest<HTMLElement>(".sintoma-group");
+        if (!btn || !grupo) return;
 
-        btnDelete.classList.remove("hidden");
-        btnDelete.addEventListener("click", () => {
-            const estaVacio = Array.from(card.querySelectorAll("input")).every((i) => i.value.trim() === "");
-
-            if (estaVacio) {
-                card.remove();
-                renumerar();
-            } else {
-                alert("⚠️ Solo puedes eliminar un campo extra si está vacío.");
-            }
-        });
-    };
+        if (grupos().length <= 1) {
+            alert("Debe haber al menos un síntoma.");
+            return;
+        }
+        grupo.remove();
+        actualizar();
+    });
 
     btnAdd.addEventListener("click", () => {
         const original = lista.querySelector(".sintoma-group");
@@ -38,15 +44,11 @@ export function initListaSintomas() {
 
         const clone = original.cloneNode(true) as HTMLElement;
         clone.querySelectorAll("input").forEach((i: HTMLInputElement) => (i.value = ""));
-
-        activarEliminar(clone);
-
-        const total = lista.querySelectorAll(".sintoma-group").length + 1;
-        const titulo = clone.querySelector(".sintoma-titulo");
-        if (titulo) titulo.textContent = `Síntoma ${total}`;
-
         lista.appendChild(clone);
+        actualizar();
     });
+
+    actualizar();
 }
 
 export function initPuntajesExtra() {

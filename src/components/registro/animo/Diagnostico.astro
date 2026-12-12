@@ -5,10 +5,16 @@
  */
 
 import SeccionRegistro from "../SeccionRegistro.astro";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
 ---
 
 <SeccionRegistro titulo="Diagnostico">
     <div class="flex flex-col">
-        <textarea id="motivo" name="motivo" rows="4" placeholder="Describe detalladamente el diagnostico" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all"></textarea>
+        <textarea id="motivo" name="motivo" rows="4" placeholder="Describe detalladamente el diagnostico" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all">{paciente?.motivo}</textarea>
     </div>
 </SeccionRegistro>

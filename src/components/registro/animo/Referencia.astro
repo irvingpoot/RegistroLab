@@ -5,6 +5,12 @@
  */
 
 import SeccionRegistro from "../SeccionRegistro.astro";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
 ---
 
 <SeccionRegistro titulo="Referencia">
@@ -14,7 +20,7 @@ import SeccionRegistro from "../SeccionRegistro.astro";
                 <label class="text-lg font-medium text-gray-300">Nombre del Especialista:</label>
                 <input 
                     type="text" 
-                    name="referido_por_nombre" 
+                    name="referido_por_nombre" value={paciente?.referido_por_nombre} 
                     placeholder="Ej. Dr. Juan Pérez" 
                     class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
                 />
@@ -23,7 +29,7 @@ import SeccionRegistro from "../SeccionRegistro.astro";
                 <label class="text-lg font-medium text-gray-300">Teléfono:</label>
                 <input 
                     type="number" 
-                    name="referido_por_telefono" 
+                    name="referido_por_telefono" value={paciente?.referido_por_telefono} 
                     placeholder="Ej. 999 123 4567" 
                     class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
                 />
@@ -32,7 +38,7 @@ import SeccionRegistro from "../SeccionRegistro.astro";
                 <label class="text-lg font-medium text-gray-300">Correo Electrónico:</label>
                 <input 
                     type="email" 
-                    name="referido_por_correo" 
+                    name="referido_por_correo" value={paciente?.referido_por_correo} 
                     placeholder="correo@ejemplo.com" 
                     class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
                 />

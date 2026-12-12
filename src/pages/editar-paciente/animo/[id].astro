@@ -1,224 +1,65 @@
 ---
 /**
- * @file editar-animo/[id].astro
- * @description Editor específico para expedientes de Estado de Ánimo.
- * Mantiene la estrategia de "Flush & Fill" para listas dinámicas pero adaptado a campos psiquiátricos.
- * Fármacos: reutiliza `SeccionFarmacosRegistro` y `parseFarmacos` (compartidos con el registro y la
- * edición de sueño); cada guardado reemplaza los arreglos `farmacos_*` con las filas del formulario.
+ * @file editar-paciente/animo/[id].astro
+ * @description Editor de expedientes de Estado de Ánimo (ruta: /editar-paciente/animo/[id]).
+ * Mismo esquema que registro/animo.astro: las secciones son las del registro, precargadas con el
+ * expediente (prop `paciente`), y los cambios se envían por `fetch` (PUT) sin recargar la página.
+ *
+ * ORGANIZACIÓN:
+ * - Carga del expediente: src/services/registro.service.ts (`obtenerPacienteParaEdicion`)
+ * - Secciones del formulario: src/components/registro/animo/ (reciben `paciente`)
+ * - Piezas compartidas (fecha, fármacos, tabla de escalas, modales): src/components/registro/
+ * - Scripts de cliente (validación, fecha, condicionales, síntomas, envío): src/utils/client/registro/
+ * - Endpoint del guardado: src/pages/api/editar-paciente/animo/[id].ts, que usa
+ *   utils/registro/animo.ts y `actualizarPaciente` ("Flush & Fill" de los síntomas)
+ * - Fármacos: `SeccionFarmacosRegistro` y `farmacosDePaciente`; cada guardado reemplaza los
+ *   arreglos `farmacos_*` con las filas del formulario.
  */
 
 import Layout from "../../../layouts/Layout.astro"
 import ReturnButton from "../../../components/ReturnButton.astro"
-import SintomaGroup from "../../../components/SintomaGroup.astro"
+import AlertModal from "../../../components/AlertModal.astro"
 import SeccionFarmacosRegistro from "../../../components/registro/SeccionFarmacosRegistro.astro"
-import { parseFarmacos } from "../../../utils/form-data"
+import ModalExito from "../../../components/registro/ModalExito.astro"
+import ModalErrores from "../../../components/registro/ModalErrores.astro"
+import TablaEscalas from "../../../components/registro/TablaEscalas.astro"
+import SocioDemograficos from "../../../components/registro/animo/SocioDemograficos.astro"
+import Referencia from "../../../components/registro/animo/Referencia.astro"
+import Acompanante from "../../../components/registro/animo/Acompanante.astro"
+import Diagnostico from "../../../components/registro/animo/Diagnostico.astro"
+import SintomasLatentes from "../../../components/registro/animo/SintomasLatentes.astro"
+import HistoriaClinica from "../../../components/registro/animo/HistoriaClinica.astro"
+import RiesgoSuicida from "../../../components/registro/animo/RiesgoSuicida.astro"
+import HabitosSustancias from "../../../components/registro/animo/HabitosSustancias.astro"
+import TrastornosAnimo from "../../../components/registro/animo/TrastornosAnimo.astro"
+import { ESCALAS_ANIMO, ETIQUETAS_ANIMO } from "../../../data/escalas-animo"
+import { obtenerPacienteParaEdicion } from "../../../services/registro.service"
 import { farmacosDePaciente } from "../../../utils/farmacos"
-import { createClient } from "@supabase/supabase-js"
 
 const { id } = Astro.params;
 if (!id) return Astro.redirect("/lista");
 
-const supabase = createClient(
-    import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.SUPABASE_KEY
-);
-
-const trastornosOptions = [
-    {
-        categoria: "Ansiedad, TOC y Trauma",
-        opciones: [
-            "Ansiedad generalizada",
-            "Ansiedad inducida por sustancia o medicamento",
-            "Ansiedad debida a afección médica",
-            "Ansiedad por enfermedad",
-            "TOC",
-            "Dismórfico corporal",
-            "TEPT"
-        ]
-    },
-    {
-        categoria: "Espectro Esquizofrénico y Psicótico",
-        opciones: [
-            "Esquizofreniforme",
-            "Esquizoafectivo",
-            "Esquizofrenia (Paranoide, catatónica, desorganizada, indiferenciada, simple)",
-            "Psicótico breve",
-            "Delirante (Erotomaníaco, celotípico, grandeza, mixto, persecutorio, somático, no especificado)",
-        ]
-    },
-    {
-        categoria: "Bipolar y Depresivos",
-        opciones: [
-            "Bipolar I (Predominan episodios maníacos)",
-            "Bipolar II (Predominan episodios depresivos)",
-            "Ciclotímico: Cíclico, tiempo especifico",
-            "Depresión mayor",
-            "Distimia",
-            "Disfórico premenstrual"
-        ]
-    },
-    {
-        categoria: "Conducta Alimentaria y Sustancias",
-        opciones: [
-            "Anorexia",
-            "Bulimia",
-            "Atracones",
-            "Consumo de sustancias"
-        ]
-    }
-];
-
-let mensaje = "";
-let error = false;
-
-if (Astro.request.method === "POST") {
-    try {
-        const data = await Astro.request.formData();
-        
-        const getInt = (key: string) => {
-            const val = data.get(key);
-            return val && val.toString().trim() !== '' ? parseInt(val as string) : null;
-        };
-
-        let edadCalculada = 0;
-        const fechaNacString = data.get("fecha_nacimiento") as string;
-        if (fechaNacString) {
-            const hoy = new Date();
-            const cumple = new Date(fechaNacString);
-            let edad = hoy.getFullYear() - cumple.getFullYear();
-            const m = hoy.getMonth() - cumple.getMonth();
-            if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) { edad--; }
-            edadCalculada = edad;
-        }
-
-        const pacienteUpdate = {
-            nombre: data.get("nombre"),
-            telefono: data.get("telefono"),
-            edad: edadCalculada,
-            fecha_nacimiento: fechaNacString || null,
-            genero: data.get("genero"),
-            ocupacion: data.get("ocupacion"),
-            escolaridad: data.get("escolaridad"),
-            referencia: data.get("referencia"),
-            
-            motivo: data.get("motivo"),
-            antecedentes: data.get("antecedentes"),
-            sintoma: data.getAll('sintoma')[0]?.toString(),
-
-            referido_por_nombre: data.get('referido_por_nombre'),
-            referido_por_telefono: data.get('referido_por_telefono'),
-            referido_por_correo: data.get('referido_por_correo'),
-
-            acompanante_nombre: data.get('acompanante_nombre'),
-            acompanante_parentesco: data.get('acompanante_parentesco'),
-            acompanante_telefono: data.get('acompanante_telefono'),
-
-            ideacion_suicida: data.get("ideacion_suicida"),
-            ideacion_suicida_desc: data.get("ideacion_suicida_desc"),
-            planeacion_suicida: data.get("planeacion_suicida"),
-            planeacion_suicida_desc: data.get("planeacion_suicida_desc"),
-            intento_suicida: data.get("intento_suicida"),
-            intento_suicida_desc: data.get("intento_suicida_desc"),
-
-            trastornos_animo: data.getAll('trastornos_animo'),
-
-            ...parseFarmacos(data),
-
-            ejercicio: data.get("ejercicio"),
-            horas_ejercicio: data.get("horas_ejercicio"),
-            fuma: data.get("fuma"),
-            cigarros_semana: getInt("cigarros_semana"),
-            alcohol: data.get("alcohol"),
-            cervezas_semana: getInt("cervezas_semana"),
-            cafe: data.get("cafe"),
-            tazas_cafe_semana: getInt("tazas_cafe_semana"),
-            te: data.get("te"),
-            tazas_te_semana: getInt("tazas_te_semana"),
-
-            hamilton_d_pre: getInt("hamilton_d_pre"), hamilton_d_inter: getInt("hamilton_d_inter"), hamilton_d_post: getInt("hamilton_d_post"),
-            hamilton_a_pre: getInt("hamilton_a_pre"), hamilton_a_inter: getInt("hamilton_a_inter"), hamilton_a_post: getInt("hamilton_a_post"),
-            isi_pre: getInt("isi_pre"), isi_inter: getInt("isi_inter"), isi_post: getInt("isi_post"),
-            beck_pre: getInt('beck_pre'),
-            beck_inter: getInt('beck_inter'),
-            beck_post: getInt('beck_post'),
-
-            banfe_pre: getInt('banfe_pre'),
-            banfe_inter: getInt('banfe_inter'),
-            banfe_post: getInt('banfe_post'),
-
-            eva_pre: getInt('eva_pre'),
-            eva_inter: getInt('eva_inter'),
-            eva_post: getInt('eva_post'),
-        };
-
-        const { error: updateError } = await supabase
-            .from('pacientes')
-            .update(pacienteUpdate)
-            .eq('id', id);
-        if (updateError) throw updateError;
-
-        await supabase.from('pacientes_sintomas').delete().eq('paciente_id', id);
-        
-        const sintomas = data.getAll('sintoma');
-        const temporalidades = data.getAll('temporalidad');
-        const frecuencias = data.getAll('frecuencia');
-        const gravedades = data.getAll('gravedad');
-
-        const sintomasInsert = sintomas.map((s, i) => ({
-            paciente_id: id,
-            sintoma: s.toString(),
-            temporalidad: temporalidades[i]?.toString(),
-            frecuencia: frecuencias[i]?.toString(),
-            gravedad: gravedades[i]?.toString()
-        })).filter(s => s.sintoma.trim() !== '');
-
-        if (sintomasInsert.length > 0) {
-            await supabase.from('pacientes_sintomas').insert(sintomasInsert);
-        }
-
-        await supabase.from('pacientes_puntajes_extra').delete().eq('paciente_id', id);
-        const extraNombres = data.getAll('extra_prueba_nombre');
-        const extraValores = data.getAll('extra_prueba_valor');
-        
-        const extrasInsert = extraNombres.map((n, i) => ({
-            paciente_id: id,
-            nombre_prueba: n.toString(),
-            puntaje: extraValores[i] ? parseInt(extraValores[i].toString()) : null
-        })).filter(e => e.nombre_prueba.trim() !== '');
-
-        if (extrasInsert.length > 0) {
-            await supabase.from('pacientes_puntajes_extra').insert(extrasInsert);
-        }
-
-        return Astro.redirect(`/paciente/animo/${id}`);
-
-    } catch (e) {
-        console.error(e);
-        error = true;
-        mensaje = e instanceof Error ? e.message : "Error al actualizar";
-    }
-}
-
-const { data: p, error: loadError } = await supabase
-    .from('pacientes')
-    .select('*, pacientes_sintomas(*), pacientes_puntajes_extra(*)')
-    .eq('id', id)
-    .single();
-
-if (loadError || !p) return Astro.redirect("/lista");
+const p = await obtenerPacienteParaEdicion(id);
+if (!p) return Astro.redirect("/lista");
 
 const farmacos = farmacosDePaciente(p);
+const sintomas = p.pacientes_sintomas && p.pacientes_sintomas.length > 0 ? p.pacientes_sintomas : [{}];
 
-const listaSintomas = p.pacientes_sintomas && p.pacientes_sintomas.length > 0 ? p.pacientes_sintomas : [{}];
-const listaExtras = p.pacientes_puntajes_extra || [];
+const endpoint = `/api/editar-paciente/animo/${id}`;
+const destino = `/paciente/animo/${id}`;
 ---
 
 <Layout title={`Editar Ánimo: ${p.nombre}`}>
-    <ReturnButton href={`/paciente/animo/${id}`} text="Cancelar y Volver" />
+    <ReturnButton href={destino} text="Cancelar y Volver" />
 
-    {error && (
-        <div class="fixed top-5 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg text-white shadow-lg bg-red-600 z-50">{mensaje}</div>
-    )}
+    <ModalExito
+        acento="morado"
+        eyebrow="Expediente actualizado"
+        titulo="¡Cambios guardados!"
+        etiquetaNombre="Expediente de"
+        textoSinNombre="Guardando cambios…"
+    />
+    <AlertModal />
 
     <main class="max-w-7xl mx-auto pt-6 md:pt-10 pb-28 px-4">
         <div class="flex flex-col items-center justify-center mb-8">
@@ -226,393 +67,18 @@ const listaExtras = p.pacientes_puntajes_extra || [];
             <p class="text-purple-400 mt-2 font-bold">{p.nombre}</p>
         </div>
 
-        <form method="POST">
+        <form method="POST" action={endpoint} id="form-registro" novalidate data-endpoint={endpoint} data-destino={destino}>
             <div class="flex flex-col items-center justify-center space-y-12">
-                
-                <section class="w-full max-w-4xl px-2 md:px-0">
-                    <h2 class="section-title">SocioDemográficos</h2>
-                    <div class="flex flex-col space-y-4">
-                        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
-                            <div class="flex grow flex-col">
-                                <label class="label">Nombre completo:</label>
-                                <input type="text" name="nombre" value={p.nombre} required class="input focus:ring-blue-500">
-                            </div>
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="label">Teléfono:</label>
-                                <input type="number" name="telefono" value={p.telefono} class="input focus:ring-blue-500">
-                            </div>
-                        </div>
-                        
-                        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
-                            <div class="flex grow flex-col md:w-1/2"> 
-                                <label class="label">Fecha de Nacimiento:</label>
-                                <input type="date" name="fecha_nacimiento" value={p.fecha_nacimiento ?? ""} class="input focus:ring-blue-500" style="color-scheme: dark;">
-                            </div>
-                            <div class="flex grow flex-col md:w-1/2"> 
-                                <label class="label">Género:</label>
-                                <select name="genero" required class="input appearance-none focus:ring-blue-500">
-                                    <option class="bg-gray-900" value="masculino" selected={p.genero === 'masculino'}>Masculino</option>
-                                    <option class="bg-gray-900" value="femenino" selected={p.genero === 'femenino'}>Femenino</option>
-                                    <option class="bg-gray-900" value="otro" selected={p.genero === 'otro'}>Otro</option>
-                                </select>
-                            </div>
-                        </div>
 
-                        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
-                            <div class="flex grow flex-col">
-                                <label class="label">Ocupación:</label>
-                                <input type="text" name="ocupacion" value={p.ocupacion} class="input focus:ring-blue-500">
-                            </div>
-                            <div class="flex grow flex-col">
-                                <label class="label">Escolaridad:</label>
-                                <select name="escolaridad" class="input appearance-none focus:ring-blue-500">
-                                    {["Primaria", "Secundaria", "Preparatoria", "Licenciatura", "Maestría", "Doctorado"].map(opt => (
-                                        <option class="bg-gray-900" value={opt} selected={p.escolaridad === opt}>{opt}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-2">
-                            <label class="text-sm font-medium text-gray-300">Referencia</label>
-                            <div class="relative">
-                                <select name="referencia" class="w-full bg-gray-900/50 border border-gray-600 text-white p-3 rounded-xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none appearance-none transition-all cursor-pointer">
-                                    <option value="" disabled>Selecciona una opción</option>
-                                    <option value="Servicio Medico" selected={p.referencia === 'Servicio Medico'}>Servicio Médico</option>
-                                    <option value="Privado" selected={p.referencia === 'Privado'}>Privado</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0 mt-8">
-                    <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">Referencia</h2>
-                    
-                    <div class="flex flex-col space-y-4">
-                        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
-                            
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Nombre del Especialista:</label>
-                                <input 
-                                    type="text" 
-                                    name="referido_por_nombre" 
-                                    value={p.referido_por_nombre || ''}
-                                    placeholder="Ej. Dr. Juan Pérez" 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
-                                />
-                            </div>
-
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Teléfono:</label>
-                                <input 
-                                    type="number" 
-                                    name="referido_por_telefono" 
-                                    value={p.referido_por_telefono || ''}
-                                    placeholder="Ej. 999 123 4567" 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
-                                />
-                            </div>
-
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Correo Electrónico:</label>
-                                <input 
-                                    type="email" 
-                                    name="referido_por_correo" 
-                                    value={p.referido_por_correo || ''}
-                                    placeholder="correo@ejemplo.com" 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
-                                />
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0 mt-8">
-                    <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">Acompañante</h2>
-                    
-                    <div class="flex flex-col space-y-4">
-                        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
-                            
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Nombre Completo:</label>
-                                <input 
-                                    type="text" 
-                                    name="acompanante_nombre" 
-                                    value={p.acompanante_nombre || ''}
-                                    placeholder="Nombre del familiar o tutor" 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
-                                />
-                            </div>
-
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Parentesco:</label>
-                                <select 
-                                    name="acompanante_parentesco" 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all appearance-none cursor-pointer"
-                                >
-                                    <option value="" disabled selected={!p.acompanante_parentesco}>Seleccionar...</option>
-                                    <option value="Padre/Madre" selected={p.acompanante_parentesco === 'Padre/Madre'}>Padre / Madre</option>
-                                    <option value="Esposo/a" selected={p.acompanante_parentesco === 'Esposo/a'}>Esposo / Esposa</option>
-                                    <option value="Hermano/a" selected={p.acompanante_parentesco === 'Hermano/a'}>Hermano / Hermana</option>
-                                    <option value="Hijo/a" selected={p.acompanante_parentesco === 'Hijo/a'}>Hijo / Hija</option>
-                                    <option value="Otro" selected={p.acompanante_parentesco === 'Otro'}>Otro / Amigo</option>
-                                </select>
-                            </div>
-
-                            <div class="flex grow flex-col md:w-1/3">
-                                <label class="text-lg font-medium text-gray-300">Teléfono:</label>
-                                <input 
-                                    type="number" 
-                                    name="acompanante_telefono" 
-                                    value={p.acompanante_telefono || ''}
-                                    placeholder="Para emergencias..." 
-                                    class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all" 
-                                />
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0">
-                    <h2 class="section-title">Diagnostico</h2>
-                    <textarea name="motivo" rows="4" class="input resize-y focus:ring-blue-500">{p.motivo}</textarea>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0">
-                    <h2 class="section-title">Síntomas Latentes</h2>
-                    <div id="lista-sintomas" class="space-y-8">
-                        {listaSintomas.map((s:any, idx:any) => (
-                            <SintomaGroup numero={idx + 1} data={s} />
-                        ))}
-                    </div>
-                    <div class="mt-4 flex justify-end">
-                        <button type="button" id="btn-add-sintoma" class="flex items-center gap-2 text-sm font-medium text-blue-400 hover:text-white border border-blue-500/30 hover:bg-blue-600/20 px-4 py-2 rounded-lg cursor-pointer">
-                            <span class="text-xl leading-none">+</span> Agregar otro síntoma
-                        </button>
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0">
-                    <h2 class="section-title">Historia Clínica</h2>
-                    <textarea name="antecedentes" rows="4" class="input resize-y focus:ring-blue-500">{p.antecedentes}</textarea>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0 mt-8">
-                    <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">
-                        Riesgo Suicida
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        
-                        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
-                            <label class="text-lg font-medium text-gray-300">¿Ha presentado ideación suicida?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input 
-                                        type="radio" 
-                                        name="ideacion_suicida" 
-                                        value="si" 
-                                        checked={p.ideacion_suicida === 'si'}
-                                        class="accent-blue-500 trigger-condicional" 
-                                        data-target="div_ideacion_desc"
-                                    > 
-                                    Sí
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input 
-                                        type="radio" 
-                                        name="ideacion_suicida" 
-                                        value="no" 
-                                        checked={p.ideacion_suicida === 'no'}
-                                        class="accent-blue-500 trigger-condicional" 
-                                        data-target="div_ideacion_desc"
-                                    > 
-                                    No
-                                </label>
-                            </div>
-                            
-                            <div id="div_ideacion_desc" class={`mt-3 animate-fade-in-down ${p.ideacion_suicida === 'si' ? '' : 'hidden'}`}>
-                                <label for="ideacion_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa la ideación:</label>
-                                <input 
-                                    type="text" 
-                                    id="ideacion_suicida_desc" 
-                                    name="ideacion_suicida_desc" 
-                                    value={p.ideacion_suicida_desc || ''}
-                                    class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" 
-                                    placeholder="Frecuencia, planificación, detonantes..."
-                                >
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
-                            <label class="text-lg font-medium text-gray-300">¿Ha presentado planeación suicida?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input type="radio" name="planeacion_suicida" value="si" checked={p.planeacion_suicida === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_planeacion_desc"> 
-                                    Sí
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input type="radio" name="planeacion_suicida" value="no" checked={p.planeacion_suicida === 'no'} class="accent-blue-500 trigger-condicional" data-target="div_planeacion_desc"> 
-                                    No
-                                </label>
-                            </div>
-                            
-                            <div id="div_planeacion_desc" class={`mt-3 animate-fade-in-down ${p.planeacion_suicida === 'si' ? '' : 'hidden'}`}>
-                                <label for="planeacion_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa la planeación:</label>
-                                <input type="text" id="planeacion_suicida_desc" name="planeacion_suicida_desc" value={p.planeacion_suicida_desc || ''}class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" placeholder="Detalles del plan, acceso a medios, fecha establecida...">
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
-                            <label class="text-lg font-medium text-gray-300">¿Ha tenido intentos suicidas?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input 
-                                        type="radio" 
-                                        name="intento_suicida" 
-                                        value="si" 
-                                        checked={p.intento_suicida === 'si'}
-                                        class="accent-blue-500 trigger-condicional" 
-                                        data-target="div_intento_desc"
-                                    > 
-                                    Sí
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
-                                    <input 
-                                        type="radio" 
-                                        name="intento_suicida" 
-                                        value="no" 
-                                        checked={p.intento_suicida === 'no'}
-                                        class="accent-blue-500 trigger-condicional" 
-                                        data-target="div_intento_desc"
-                                    > 
-                                    No
-                                </label>
-                            </div>
-                            
-                            <div id="div_intento_desc" class={`mt-3 animate-fade-in-down ${p.intento_suicida === 'si' ? '' : 'hidden'}`}>
-                                <label for="intento_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa el/los intentos:</label>
-                                <input 
-                                    type="text" 
-                                    id="intento_suicida_desc" 
-                                    name="intento_suicida_desc" 
-                                    value={p.intento_suicida_desc || ''}
-                                    class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" 
-                                    placeholder="Fecha aprox, método, consecuencias..."
-                                >
-                            </div>
-                        </div>
-
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0">
-                    <h2 class="section-title">Hábitos y Sustancias</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        
-                        <div class="cond-block">
-                            <label class="label">¿Realiza ejercicio?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2"><input type="radio" name="ejercicio" value="si" checked={p.ejercicio === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_horas_ejercicio"> Sí</label>
-                                <label class="flex items-center gap-2"><input type="radio" name="ejercicio" value="no" checked={p.ejercicio !== 'si'} class="accent-blue-500 trigger-condicional" data-target="div_horas_ejercicio"> No</label>
-                            </div>
-                            <div id="div_horas_ejercicio" class={p.ejercicio === 'si' ? "mt-3" : "hidden mt-3"}>
-                                <label class="sub-label">Horas/semana</label>
-                                <input type="text" name="horas_ejercicio" value={p.horas_ejercicio} class="input-sub border-blue-500/30 bg-blue-900/10 focus:ring-blue-500">
-                            </div>
-                        </div>
-
-                        <div class="cond-block">
-                            <label class="label">¿Fuma?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2"><input type="radio" name="fuma" value="si" checked={p.fuma === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_fuma"> Sí</label>
-                                <label class="flex items-center gap-2"><input type="radio" name="fuma" value="no" checked={p.fuma !== 'si'} class="accent-blue-500 trigger-condicional" data-target="div_fuma"> No</label>
-                            </div>
-                            <div id="div_fuma" class={p.fuma === 'si' ? "mt-3" : "hidden mt-3"}>
-                                <label class="sub-label">Cigarros/semana</label>
-                                <input type="number" name="cigarros_semana" value={p.cigarros_semana} class="input-sub border-blue-500/30 bg-blue-900/10 focus:ring-blue-500">
-                            </div>
-                        </div>
-
-                        <div class="cond-block">
-                            <label class="label">¿Alcohol?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2"><input type="radio" name="alcohol" value="si" checked={p.alcohol === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_alcohol"> Sí</label>
-                                <label class="flex items-center gap-2"><input type="radio" name="alcohol" value="no" checked={p.alcohol !== 'si'} class="accent-blue-500 trigger-condicional" data-target="div_alcohol"> No</label>
-                            </div>
-                            <div id="div_alcohol" class={p.alcohol === 'si' ? "mt-3" : "hidden mt-3"}>
-                                <label class="sub-label">Cervezas/semana</label>
-                                <input type="number" name="cervezas_semana" value={p.cervezas_semana} class="input-sub border-blue-500/30 bg-blue-900/10 focus:ring-blue-500">
-                            </div>
-                        </div>
-
-                        <div class="cond-block">
-                            <label class="label">¿Café?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2"><input type="radio" name="cafe" value="si" checked={p.cafe === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_cafe"> Sí</label>
-                                <label class="flex items-center gap-2"><input type="radio" name="cafe" value="no" checked={p.cafe !== 'si'} class="accent-blue-500 trigger-condicional" data-target="div_cafe"> No</label>
-                            </div>
-                            <div id="div_cafe" class={p.cafe === 'si' ? "mt-3" : "hidden mt-3"}>
-                                <label class="sub-label">Tazas/semana</label>
-                                <input type="number" name="tazas_cafe_semana" value={p.tazas_cafe_semana} class="input-sub border-blue-500/30 bg-blue-900/10 focus:ring-blue-500">
-                            </div>
-                        </div>
-
-                        <div class="cond-block">
-                            <label class="label">¿Té?</label>
-                            <div class="flex gap-6">
-                                <label class="flex items-center gap-2"><input type="radio" name="te" value="si" checked={p.te === 'si'} class="accent-blue-500 trigger-condicional" data-target="div_te"> Sí</label>
-                                <label class="flex items-center gap-2"><input type="radio" name="te" value="no" checked={p.te !== 'si'} class="accent-blue-500 trigger-condicional" data-target="div_te"> No</label>
-                            </div>
-                            <div id="div_te" class={p.te === 'si' ? "mt-3" : "hidden mt-3"}>
-                                <label class="sub-label">Tazas/semana</label>
-                                <input type="number" name="tazas_te_semana" value={p.tazas_te_semana} class="input-sub border-blue-500/30 bg-blue-900/10 focus:ring-blue-500">
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="w-full max-w-4xl px-2 md:px-0 mt-8">
-                    <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">
-                        Trastornos del Estado de Ánimo
-                    </h2>
-                    
-                    <div class="flex flex-col space-y-6">
-                        <p class="text-xs text-blue-400 font-bold uppercase tracking-wider text-center md:text-right">
-                            * Modifique la selección según sea necesario
-                        </p>
-
-                        <div class="grid grid-cols-1 gap-6">
-                            {trastornosOptions.map((grupo) => (
-                                <div class="bg-gray-800/20 border border-gray-700/50 rounded-xl overflow-hidden">
-                                    <div class="px-4 py-2 border-b border-gray-700/50 flex items-center gap-2">
-                                        <h3 class="text-sm font-bold text-gray-200 uppercase tracking-wide">{grupo.categoria}</h3>
-                                    </div>
-                                    
-                                    <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
-                                        {grupo.opciones.map((opcion) => (
-                                            <label class="flex items-start gap-3 cursor-pointer hover:bg-white/5 p-2 rounded-lg transition-colors group/check">
-                                                <input 
-                                                    type="checkbox" 
-                                                    name="trastornos_animo" 
-                                                    value={opcion} 
-                                                    checked={p.trastornos_animo && Array.isArray(p.trastornos_animo) && p.trastornos_animo.includes(opcion)}
-                                                    class="accent-blue-500 w-5 h-5 rounded mt-0.5 shrink-0 focus:ring-blue-500 cursor-pointer"
-                                                />
-                                                <span class="text-sm text-gray-400 group-hover/check:text-white transition-colors leading-tight">
-                                                    {opcion}
-                                                </span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
+                <SocioDemograficos paciente={p} />
+                <Referencia paciente={p} />
+                <Acompanante paciente={p} />
+                <Diagnostico paciente={p} />
+                <SintomasLatentes sintomas={sintomas} />
+                <HistoriaClinica paciente={p} />
+                <RiesgoSuicida paciente={p} />
+                <HabitosSustancias paciente={p} />
+                <TrastornosAnimo paciente={p} />
 
                 <SeccionFarmacosRegistro
                     farmacos={farmacos}
@@ -621,64 +87,12 @@ const listaExtras = p.pacientes_puntajes_extra || [];
                     mensajeVacio="No hay medicamentos registrados."
                 />
 
-                <section class="w-full max-w-5xl px-2 md:px-0 mt-8">
-                    <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">Puntajes y Escalas</h2>
-                    
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-gray-400 text-xs uppercase border-b border-gray-700">
-                                    <th class="py-3 font-medium">Prueba / Escala</th>
-                                    <th class="py-3 font-medium text-center text-blue-400">Pre</th>
-                                    <th class="py-3 font-medium text-center text-purple-400">Inter</th>
-                                    <th class="py-3 font-medium text-center text-emerald-400">Post</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-sm divide-y divide-gray-800">
-                                {['hamilton_d', 'hamilton_a', 'isi', 'beck', 'banfe', 'eva'].map((score) => (
-                                    <tr class="hover:bg-gray-800/30 transition-colors">
-                                        <td class="py-3 pr-4 font-medium text-gray-300 capitalize">
-                                            {score
-                                                .replace('hamilton_d', 'Hamilton D')
-                                                .replace('hamilton_a', 'Hamilton A')
-                                                .replace('isi', 'Índice Severidad Insomnio (ISI)')
-                                                .replace('beck', 'Inventario de Depresión de Beck')
-                                                .replace('banfe', 'BANFE')
-                                                .replace('eva', 'Escala de Dolor (EVA)')}
-                                        </td>
-                                        <td class="p-2">
-                                            <input 
-                                                type="number" 
-                                                name={`${score}_pre`} 
-                                                value={p[`${score}_pre`] ?? ''}
-                                                placeholder="-" 
-                                                class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-blue-500 focus:outline-none" 
-                                            />
-                                        </td>
-                                        <td class="p-2">
-                                            <input 
-                                                type="number" 
-                                                name={`${score}_inter`} 
-                                                value={p[`${score}_inter`] ?? ''}
-                                                placeholder="-" 
-                                                class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-purple-500 focus:outline-none" 
-                                            />
-                                        </td>
-                                        <td class="p-2">
-                                            <input 
-                                                type="number" 
-                                                name={`${score}_post`} 
-                                                value={p[`${score}_post`] ?? ''}
-                                                placeholder="-" 
-                                                class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-center text-white focus:border-emerald-500 focus:outline-none" 
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                <TablaEscalas
+                    escalas={ESCALAS_ANIMO}
+                    etiquetas={ETIQUETAS_ANIMO}
+                    sangriaEtiqueta={false}
+                    valores={p}
+                />
 
                 <div class="pt-10 pb-10">
                     <button type="submit" class="w-full md:w-auto bg-blue-600 text-white text-lg font-semibold px-8 py-3 rounded-xl hover:bg-blue-500 cursor-pointer shadow-[0_0_20px_rgba(147,51,234,0.5)]">
@@ -688,113 +102,34 @@ const listaExtras = p.pacientes_puntajes_extra || [];
             </div>
         </form>
     </main>
+
+    <ModalErrores />
 </Layout>
 
-<style>
-    @reference "../../../styles/global.css";
-    .section-title { @apply text-2xl md:text-3xl pb-2 mb-6 border-b border-white/50 text-center text-gray-200 w-fit mx-auto px-10; }
-    .label { @apply text-lg font-medium text-gray-300; }
-    .sub-label { @apply text-sm font-medium text-blue-300 block mb-1; }
-    .input { @apply mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 text-white transition-all w-full; }
-    .input-sub { @apply w-full p-2 border rounded-lg focus:outline-none focus:ring-1 text-white; }
-    .cond-block { @apply flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20; }
-</style>
+<script>
+    import { initCondicionales } from "../../../utils/client/registro/condicionales";
+    import { initListaSintomas } from "../../../utils/client/registro/listas-dinamicas";
+    import { initFechaNacimiento } from "../../../utils/client/registro/fecha-nacimiento";
+    import { initValidacionEnvio } from "../../../utils/client/registro/validacion-envio";
+    import { crearEnvioRegistro } from "../../../utils/client/registro/envio";
 
-<script is:inline>
-    function initEdit() {
-        const triggers = document.querySelectorAll('.trigger-condicional');
-        triggers.forEach(trigger => {
-            trigger.addEventListener('change', (e) => {
-                const target = e.target; 
-                const targetId = target.dataset.target;
-                if (!targetId) return;
-                const targetDiv = document.getElementById(targetId);
-                if (targetDiv) {
-                    if (target.value === 'si') {
-                        targetDiv.classList.remove('hidden');
-                        targetDiv.querySelectorAll('input').forEach(i => i.removeAttribute('disabled'));
-                    } else {
-                        targetDiv.classList.add('hidden');
-                        targetDiv.querySelectorAll('input').forEach((i) => {
-                            i.value = '';
-                            i.setAttribute('disabled', 'true');
-                        });
-                    }
-                }
-            });
+    document.addEventListener("DOMContentLoaded", () => {
+        initCondicionales();
+        initListaSintomas();
+
+        const fecha = initFechaNacimiento();
+
+        const form = document.getElementById("form-registro") as HTMLFormElement | null;
+        const destino = form?.dataset.destino ?? "/lista";
+
+        initValidacionEnvio({
+            validadoresExtra: [fecha.validar],
+            alEnviar: crearEnvioRegistro({
+                endpoint: form?.dataset.endpoint ?? "",
+                destino: () => destino,
+                metodo: "PUT",
+                textoEnviando: "Guardando…",
+            }),
         });
-
-        const btnAddSintoma = document.getElementById('btn-add-sintoma');
-        const listaSintomas = document.getElementById('lista-sintomas');
-        
-        const initDeleteSintoma = (parent) => {
-            const btn = parent.querySelector('.btn-delete-sintoma');
-            if (btn) {
-                btn.classList.remove('hidden');
-                btn.addEventListener('click', () => {
-                    if (document.querySelectorAll('.sintoma-group').length > 1) {
-                        parent.remove();
-                        document.querySelectorAll('.sintoma-group').forEach((el, i) => {
-                            const t = el.querySelector('.sintoma-titulo');
-                            if(t) t.textContent = `Síntoma ${i+1}`;
-                        });
-                    } else {
-                        alert("Debe haber al menos un síntoma.");
-                    }
-                });
-            }
-        };
-
-        const serverSintomas = document.querySelectorAll('.sintoma-group');
-        if (serverSintomas.length > 1) {
-            serverSintomas.forEach(initDeleteSintoma);
-        }
-
-        if (btnAddSintoma && listaSintomas) {
-            btnAddSintoma.addEventListener('click', () => {
-                const original = listaSintomas.querySelector('.sintoma-group');
-                if (!original) return;
-                const clone = original.cloneNode(true);
-                clone.querySelectorAll('input').forEach((i) => i.value = '');
-                
-                initDeleteSintoma(clone);
-                clone.querySelector('.btn-delete-sintoma')?.classList.remove('hidden');
-
-                if (listaSintomas.querySelectorAll('.sintoma-group').length === 1) {
-                    initDeleteSintoma(original);
-                }
-
-                const total = listaSintomas.querySelectorAll('.sintoma-group').length + 1;
-                const tit = clone.querySelector('.sintoma-titulo');
-                if (tit) tit.textContent = `Síntoma ${total}`;
-                
-                listaSintomas.appendChild(clone);
-            });
-        }
-
-        const btnAddPuntaje = document.getElementById('btn-add-puntaje');
-        const listaExtras = document.getElementById('lista-puntajes-extra');
-        const templateExtra = document.querySelector('.puntaje-extra-template');
-
-        const initDeleteExtra = (btn) => {
-            btn.classList.remove('hidden');
-            btn.addEventListener('click', (e) => (e.target).closest('.puntaje-extra-group')?.remove());
-        };
-
-        document.querySelectorAll('.puntaje-extra-item .btn-delete-puntaje').forEach(initDeleteExtra);
-        if (btnAddPuntaje && listaExtras && templateExtra) {
-            btnAddPuntaje.addEventListener('click', () => {
-                const clone = templateExtra.cloneNode(true);
-                clone.classList.remove('hidden', 'puntaje-extra-template');
-                clone.classList.add('puntaje-extra-item');
-                clone.querySelectorAll('input').forEach((i) => i.value = '');
-                
-                const btn = clone.querySelector('.btn-delete-puntaje');
-                if (btn) initDeleteExtra(btn);
-                
-                listaExtras.appendChild(clone);
-            });
-        }
-    }
-    document.addEventListener('DOMContentLoaded', initEdit);
+    });
 </script>

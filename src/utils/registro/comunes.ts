@@ -22,12 +22,14 @@ export function construirSintomas(data: FormData): SintomaRegistro[] {
     const frecuencias = data.getAll("frecuencia");
     const gravedades = data.getAll("gravedad");
 
-    return sintomas.map((sintoma, index) => ({
-        sintoma: sintoma.toString(),
-        temporalidad: temporalidades[index]?.toString() || "",
-        frecuencia: frecuencias[index]?.toString() || "",
-        gravedad: gravedades[index]?.toString() || "",
-    }));
+    return sintomas
+        .map((sintoma, index) => ({
+            sintoma: sintoma.toString(),
+            temporalidad: temporalidades[index]?.toString() || "",
+            frecuencia: frecuencias[index]?.toString() || "",
+            gravedad: gravedades[index]?.toString() || "",
+        }))
+        .filter((s) => s.sintoma.trim() !== "");
 }
 
 export function construirPuntajesExtra(data: FormData): PuntajeExtraRegistro[] {

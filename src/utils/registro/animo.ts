@@ -4,6 +4,9 @@
  * (pages/registro/animo.astro) en el registro maestro de `pacientes`.
  *
  * No toca la base de datos: solo lee y transforma campos.
+ *
+ * - `construirDatosAnimo`: campos del expediente (los que se guardan tanto al registrar como al editar).
+ * - `construirPacienteAnimo`: alta; agrega `tipo_paciente`, `donde_duerme` y `registrado_por`.
  * Síntomas y puntajes extra (tablas 1:N) se leen con utils/registro/comunes.ts.
  */
 
@@ -11,12 +14,10 @@ import { getInt, getRaw, parseFarmacos, parsePuntajes } from "../form-data";
 import { calcularEdad } from "../edad";
 import { ESCALAS_ANIMO } from "../../data/escalas-animo";
 
-export function construirPacienteAnimo(data: FormData, registradoPor: string) {
+export function construirDatosAnimo(data: FormData) {
     const fechaNacimiento = getRaw(data, "fecha_nacimiento");
 
     return {
-        tipo_paciente: "animo",
-
         nombre: getRaw(data, "nombre"),
         telefono: getRaw(data, "telefono"),
         edad: calcularEdad(fechaNacimiento),
@@ -64,9 +65,14 @@ export function construirPacienteAnimo(data: FormData, registradoPor: string) {
         tazas_te_semana: getInt(data, "tazas_te_semana"),
 
         ...parsePuntajes(data, ESCALAS_ANIMO),
+    };
+}
 
+export function construirPacienteAnimo(data: FormData, registradoPor: string) {
+    return {
+        tipo_paciente: "animo",
+        ...construirDatosAnimo(data),
         donde_duerme: null,
-
         registrado_por: registradoPor,
     };
 }
