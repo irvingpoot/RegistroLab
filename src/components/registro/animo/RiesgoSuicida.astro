@@ -1,0 +1,97 @@
+---
+/**
+ * @file components/registro/animo/RiesgoSuicida.astro
+ * @description Sección Riesgo Suicida del registro de ánimo (ideación, planeación e intento). Los bloques sí/no los maneja utils/client/registro/condicionales.ts.
+ */
+
+import SeccionRegistro from "../SeccionRegistro.astro";
+import "../../../styles/registro.css";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
+---
+
+<SeccionRegistro titulo="Riesgo Suicida" margenSuperior>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Ha presentado ideación suicida?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="ideacion_suicida" value="si" checked={paciente?.ideacion_suicida === "si"} class="accent-blue-500 trigger-condicional" data-target="div_ideacion_desc"> 
+                    Sí
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="ideacion_suicida" value="no" checked={paciente?.ideacion_suicida === "no"} class="accent-blue-500 trigger-condicional" data-target="div_ideacion_desc"> 
+                    No
+                </label>
+            </div>
+            
+            <div id="div_ideacion_desc" class:list={[{ hidden: paciente?.ideacion_suicida !== "si" }, "mt-3 animate-fade-in-down"]}>
+                <label for="ideacion_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa la ideación:</label>
+                <input 
+                    type="text" 
+                    id="ideacion_suicida_desc" 
+                    name="ideacion_suicida_desc" value={paciente?.ideacion_suicida_desc} 
+                    class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" 
+                    placeholder="Frecuencia, planificación, detonantes..."
+                >
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Ha presentado planeación suicida?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="planeacion_suicida" value="si" checked={paciente?.planeacion_suicida === "si"} class="accent-blue-500 trigger-condicional" data-target="div_planeacion_desc"> 
+                    Sí
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="planeacion_suicida" value="no" checked={paciente?.planeacion_suicida === "no"} class="accent-blue-500 trigger-condicional" data-target="div_planeacion_desc"> 
+                    No
+                </label>
+            </div>
+            
+            <div id="div_planeacion_desc" class:list={[{ hidden: paciente?.planeacion_suicida !== "si" }, "mt-3 animate-fade-in-down"]}>
+                <label for="planeacion_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa la planeación:</label>
+                <input 
+                    type="text" 
+                    id="planeacion_suicida_desc" 
+                    name="planeacion_suicida_desc" value={paciente?.planeacion_suicida_desc} 
+                    class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" 
+                    placeholder="Detalles del plan, acceso a medios, fecha establecida..."
+                >
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-2 p-4 border border-gray-700/50 rounded-xl bg-gray-800/20">
+            <label class="text-lg font-medium text-gray-300">¿Ha tenido intentos suicidas?</label>
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="intento_suicida" value="si" checked={paciente?.intento_suicida === "si"} class="accent-blue-500 trigger-condicional" data-target="div_intento_desc"> 
+                    Sí
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:text-white transition">
+                    <input type="radio" name="intento_suicida" value="no" checked={paciente?.intento_suicida === "no"} class="accent-blue-500 trigger-condicional" data-target="div_intento_desc"> 
+                    No
+                </label>
+            </div>
+            
+            <div id="div_intento_desc" class:list={[{ hidden: paciente?.intento_suicida !== "si" }, "mt-3 animate-fade-in-down"]}>
+                <label for="intento_suicida_desc" class="text-sm font-medium text-blue-300 block mb-1">Describa el/los intentos:</label>
+                <input 
+                    type="text" 
+                    id="intento_suicida_desc" 
+                    name="intento_suicida_desc" value={paciente?.intento_suicida_desc} 
+                    class="w-full p-2 border border-blue-500/30 bg-blue-900/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-500" 
+                    placeholder="Fecha aprox, método, consecuencias..."
+                >
+            </div>
+        </div>
+
+    </div>
+</SeccionRegistro>

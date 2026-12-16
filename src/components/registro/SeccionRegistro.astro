@@ -6,14 +6,16 @@
  * Props:
  * - titulo: texto del encabezado.
  * - ancho:  "4xl" (por defecto) o "5xl" (secciones con tablas).
+ * - margenSuperior: agrega `mt-8` (separación extra entre secciones).
  */
 
 interface Props {
     titulo: string;
     ancho?: "4xl" | "5xl";
+    margenSuperior?: boolean;
 }
 
-const { titulo, ancho = "4xl" } = Astro.props;
+const { titulo, ancho = "4xl", margenSuperior = false } = Astro.props;
 
 const ANCHOS = {
     "4xl": "w-full max-w-4xl px-2 md:px-0",
@@ -21,7 +23,7 @@ const ANCHOS = {
 } as const;
 ---
 
-<section class={ANCHOS[ancho]}>
+<section class={margenSuperior ? `${ANCHOS[ancho]} mt-8` : ANCHOS[ancho]}>
     <h2 class="text-2xl md:text-3xl pb-2 mb-6 border-b border-white text-center text-gray-200 w-fit mx-auto px-10">{titulo}</h2>
     <slot />
 </section>

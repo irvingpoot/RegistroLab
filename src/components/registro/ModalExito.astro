@@ -8,7 +8,28 @@
  * Está siempre en la página, oculto. Lo abre `mostrarExito()` de utils/client/registro/exito.ts,
  * que rellena el nombre, fija la duración de la barra (--dur) y programa la redirección.
  * Ids que usa ese script: modal-exito, exito-nombre-caja, exito-nombre, exito-sin-nombre.
+ *
+ * Props:
+ * - acento: "esmeralda" (por defecto, sueño) o "morado" (ánimo). Cambia --a / --t del panel.
+ * - eyebrow, titulo, etiquetaNombre, textoSinNombre: textos (por defecto, los del alta; la edición
+ *   pasa los suyos).
  */
+
+interface Props {
+    acento?: "esmeralda" | "morado";
+    eyebrow?: string;
+    titulo?: string;
+    etiquetaNombre?: string;
+    textoSinNombre?: string;
+}
+
+const {
+    acento = "esmeralda",
+    eyebrow = "Paciente registrado",
+    titulo = "¡Registro exitoso!",
+    etiquetaNombre = "Creando expediente para",
+    textoSinNombre = "Creando expediente…",
+} = Astro.props;
 ---
 
 <div
@@ -20,7 +41,7 @@
     tabindex="-1"
     class="exito-overlay fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#05070d]/80 backdrop-blur-sm outline-none"
 >
-    <div class="exito-panel relative w-full max-w-md overflow-hidden px-7 pt-10 pb-8 text-center">
+    <div data-acento={acento} class="exito-panel relative w-full max-w-md overflow-hidden px-7 pt-10 pb-8 text-center">
         <span class="exito-halo" aria-hidden="true"></span>
 
         <div class="success-checkmark relative mx-auto grid size-24 place-items-center" aria-hidden="true">
@@ -32,14 +53,14 @@
             </svg>
         </div>
 
-        <p class="exito-eyebrow exito-sube mt-6 text-xs font-semibold uppercase tracking-[0.2em]">Paciente registrado</p>
-        <h2 id="exito-titulo" class="exito-sube mt-2 text-3xl font-bold leading-tight text-white">¡Registro exitoso!</h2>
+        <p class="exito-eyebrow exito-sube mt-6 text-xs font-semibold uppercase tracking-[0.2em]">{eyebrow}</p>
+        <h2 id="exito-titulo" class="exito-sube mt-2 text-3xl font-bold leading-tight text-white">{titulo}</h2>
 
         <div id="exito-nombre-caja" class="exito-sube mt-5 hidden rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
-            <p class="text-xs text-gray-400">Creando expediente para</p>
+            <p class="text-xs text-gray-400">{etiquetaNombre}</p>
             <p id="exito-nombre" class="exito-nombre mt-1 text-lg font-semibold leading-snug break-words"></p>
         </div>
-        <p id="exito-sin-nombre" class="exito-sube mt-4 text-[0.9375rem] text-gray-300">Creando expediente…</p>
+        <p id="exito-sin-nombre" class="exito-sube mt-4 text-[0.9375rem] text-gray-300">{textoSinNombre}</p>
 
         <div class="exito-sube mt-7">
             <div class="exito-pista" role="progressbar" aria-label="Abriendo expediente">
@@ -63,6 +84,10 @@
             0 24px 60px -12px rgb(0 0 0 / .75),
             0 0 80px -30px rgb(var(--a) / .45),
             0 0 0 1px rgb(255 255 255 / .02) inset;
+    }
+    .exito-panel[data-acento="morado"] {
+        --a: 147 51 234;
+        --t: 216 180 254;
     }
     .exito-panel::before {
         content: "";

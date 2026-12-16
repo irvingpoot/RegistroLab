@@ -7,7 +7,7 @@
  * muestra el modal de éxito con el nombre devuelto y redirige al expediente. Si falla, avisa con
  * AlertModal y deja el formulario intacto para reintentar.
  *
- * Respuesta esperada del endpoint: 201 `{ id, nombre }` | 4xx/5xx `{ error }`.
+ * Respuesta esperada del endpoint: 2xx `{ id, nombre }` (201 en altas, 200 en ediciones) | 4xx/5xx `{ error }`.
  */
 
 import { mostrarExito } from "./exito";
@@ -16,6 +16,8 @@ interface OpcionesEnvio {
     endpoint: string;
     destino: (id: string | number) => string;
     espera?: number;
+    metodo?: string;
+    textoEnviando?: string;
 }
 
 type MostrarAlerta = (mensaje: string, opciones?: { titulo?: string; tipo?: string }) => Promise<void>;
@@ -30,7 +32,7 @@ async function avisarError(mensaje: string) {
     else alert(mensaje);
 }
 
-export function crearEnvioRegistro({ endpoint, destino, espera }: OpcionesEnvio) {
+export function crearEnvioRegistro({ endpoint, destino, espera, metodo = "POST", textoEnviando = "Registrando…" }: OpcionesEnvio) {
     let enviando = false;
 
     return async (form: HTMLFormElement) => {
@@ -42,12 +44,12 @@ export function crearEnvioRegistro({ endpoint, destino, espera }: OpcionesEnvio)
         if (boton) {
             boton.disabled = true;
             boton.classList.add("opacity-80", "pointer-events-none");
-            boton.innerHTML = `<span class="inline-flex items-center justify-center gap-2">${SPINNER}Registrando…</span>`;
+            boton.innerHTML = `<span class="inline-flex items-center justify-center gap-2">${SPINNER}${textoEnviando}</span>`;
         }
 
         try {
             const res = await fetch(endpoint, {
-                method: "POST",
+                method: metodo,
                 body: new FormData(form),
                 headers: { Accept: "application/json" },
             });
@@ -61,7 +63,6 @@ export function crearEnvioRegistro({ endpoint, destino, espera }: OpcionesEnvio)
                 );
             }
 
-            // Éxito: el botón se queda bloqueado mientras se redirige.
             mostrarExito({ nombre: cuerpo.nombre, destino: destino(cuerpo.id), espera });
         } catch (e) {
             console.error(e);

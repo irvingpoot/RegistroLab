@@ -47,7 +47,7 @@ if (Astro.request.method === "POST") {
             const userId = formData.get("user_id") as string;
             await actualizarUsuario(Astro, userId, {
                 username: formData.get("username") as string,
-                rol:      formData.get("rol") as "psicologo" | "recepcion",
+                rol:      formData.get("rol") as "psicologo" | "recepcion" | "deshabilitado",
                 puedeAtender: formData.get("puedeAtender") === "on",
             });
             exitoMsg = "Usuario actualizado correctamente.";
@@ -152,7 +152,13 @@ const usuarios = await listarUsuarios(Astro);
                                             Recepción
                                         </span>
                                     )}
-                                    {!["admin", "psicologo", "recepcion"].includes(u.rol || "") && (
+                                    {u.rol === "deshabilitado" && (
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-800/40 text-gray-400 border border-gray-700/60">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                                            Deshabilitado
+                                        </span>
+                                    )}
+                                    {!["admin", "psicologo", "recepcion", "deshabilitado"].includes(u.rol || "") && (
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-800/40 text-gray-400 border border-gray-700/60">
                                             <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
                                             Sin rol
@@ -228,6 +234,7 @@ const usuarios = await listarUsuarios(Astro);
                         <option value="admin" id="opcion-admin" class="hidden">Admin (no editable aquí)</option>
                         <option value="psicologo">Psicólogo</option>
                         <option value="recepcion">Recepción</option>
+                        <option value="deshabilitado">Deshabilitado (sin acceso)</option>
                     </select>
                     <p id="aviso-rol-admin" class="text-[11px] text-amber-400/80 mt-1 hidden">
                         No puedes cambiar el rol de un usuario admin desde aquí.

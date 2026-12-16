@@ -8,29 +8,29 @@ export function initListaSintomas() {
     const lista = document.getElementById("lista-sintomas");
     if (!btnAdd || !lista) return;
 
-    const renumerar = () => {
-        lista.querySelectorAll(".sintoma-group").forEach((grupo, index) => {
+    const grupos = () => Array.from(lista.querySelectorAll<HTMLElement>(".sintoma-group"));
+
+    const actualizar = () => {
+        const todos = grupos();
+        todos.forEach((grupo, index) => {
             const titulo = grupo.querySelector(".sintoma-titulo");
             if (titulo) titulo.textContent = `Síntoma ${index + 1}`;
+            grupo.querySelector(".btn-delete-sintoma")?.classList.toggle("hidden", todos.length <= 1);
         });
     };
 
-    const activarEliminar = (card: HTMLElement) => {
-        const btnDelete = card.querySelector(".btn-delete-sintoma");
-        if (!btnDelete) return;
+    lista.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest(".btn-delete-sintoma");
+        const grupo = btn?.closest<HTMLElement>(".sintoma-group");
+        if (!btn || !grupo) return;
 
-        btnDelete.classList.remove("hidden");
-        btnDelete.addEventListener("click", () => {
-            const estaVacio = Array.from(card.querySelectorAll("input")).every((i) => i.value.trim() === "");
-
-            if (estaVacio) {
-                card.remove();
-                renumerar();
-            } else {
-                alert("⚠️ Solo puedes eliminar un campo extra si está vacío.");
-            }
-        });
-    };
+        if (grupos().length <= 1) {
+            alert("Debe haber al menos un síntoma.");
+            return;
+        }
+        grupo.remove();
+        actualizar();
+    });
 
     btnAdd.addEventListener("click", () => {
         const original = lista.querySelector(".sintoma-group");
@@ -38,15 +38,11 @@ export function initListaSintomas() {
 
         const clone = original.cloneNode(true) as HTMLElement;
         clone.querySelectorAll("input").forEach((i: HTMLInputElement) => (i.value = ""));
-
-        activarEliminar(clone);
-
-        const total = lista.querySelectorAll(".sintoma-group").length + 1;
-        const titulo = clone.querySelector(".sintoma-titulo");
-        if (titulo) titulo.textContent = `Síntoma ${total}`;
-
         lista.appendChild(clone);
+        actualizar();
     });
+
+    actualizar();
 }
 
 export function initPuntajesExtra() {
@@ -55,18 +51,21 @@ export function initPuntajesExtra() {
     const plantilla = document.querySelector(".puntaje-extra-template");
     if (!btnAdd || !lista || !plantilla) return;
 
+    lista.querySelectorAll(".puntaje-extra-item .btn-delete-puntaje").forEach((b) => b.classList.remove("hidden"));
+
+    lista.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest(".btn-delete-puntaje");
+        if (!btn) return;
+        (btn.closest(".puntaje-extra-group") ?? btn.closest(".puntaje-extra-item"))?.remove();
+    });
+
     btnAdd.addEventListener("click", () => {
         const clone = plantilla.cloneNode(true) as HTMLElement;
 
         clone.classList.remove("hidden", "puntaje-extra-template");
         clone.classList.add("puntaje-extra-item");
         clone.querySelectorAll("input").forEach((i: HTMLInputElement) => (i.value = ""));
-
-        const btnDelete = clone.querySelector(".btn-delete-puntaje");
-        if (btnDelete) {
-            btnDelete.classList.remove("hidden");
-            btnDelete.addEventListener("click", () => clone.remove());
-        }
+        clone.querySelector(".btn-delete-puntaje")?.classList.remove("hidden");
 
         lista.appendChild(clone);
     });

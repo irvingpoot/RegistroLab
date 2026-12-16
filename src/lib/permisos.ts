@@ -8,9 +8,9 @@
  * este archivo — no hace falta editar el middleware ni cada página.
  */
 
-export type Rol = "psicologo" | "recepcion" | "admin";
+export type Rol = "psicologo" | "recepcion" | "admin" | "deshabilitado";
 
-const ROLES: readonly string[] = ["psicologo", "recepcion", "admin"];
+const ROLES: readonly string[] = ["psicologo", "recepcion", "admin", "deshabilitado"];
 
 const RUTAS_RECEPCION: string[] = [
     "/dashboard",

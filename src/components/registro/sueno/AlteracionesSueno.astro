@@ -5,6 +5,13 @@
  */
 
 import SeccionRegistro from "../SeccionRegistro.astro";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
+const seleccionadas: string[] = Array.isArray(paciente?.alteracion_sueno) ? (paciente?.alteracion_sueno as string[]) : [];
 ---
 
 <SeccionRegistro titulo="Alteraciones del sueño">
@@ -16,42 +23,42 @@ import SeccionRegistro from "../SeccionRegistro.astro";
             </p>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="insomnio" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="insomnio" checked={seleccionadas.includes("insomnio")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Insomnio</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="respiracion" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="respiracion" checked={seleccionadas.includes("respiracion")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Trastornos de la respiración</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="ritmo_circadiano" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="ritmo_circadiano" checked={seleccionadas.includes("ritmo_circadiano")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Ritmo circadiano</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="movimiento" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="movimiento" checked={seleccionadas.includes("movimiento")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Del movimiento</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="parasomnia" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="parasomnia" checked={seleccionadas.includes("parasomnia")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Parasomnia</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="hipersomnia" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="hipersomnia" checked={seleccionadas.includes("hipersomnia")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Hipersomnia</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="medicas_psiquiatricas" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="medicas_psiquiatricas" checked={seleccionadas.includes("medicas_psiquiatricas")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Condiciones médicas/psiquiátricas</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition p-3 rounded-lg border border-transparent group">
-                <input type="checkbox" name="alteracion_sueno" value="sustancias" class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
+                <input type="checkbox" name="alteracion_sueno" value="sustancias" checked={seleccionadas.includes("sustancias")} class="accent-blue-500 w-5 h-5 rounded focus:ring-blue-500">
                 <span class="group-hover:translate-x-1 transition-transform">Uso de sustancias</span>
             </label>
 

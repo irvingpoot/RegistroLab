@@ -1,0 +1,83 @@
+---
+/**
+ * @file components/registro/animo/SocioDemograficos.astro
+ * @description Sección SocioDemográficos del registro de ánimo.
+ */
+
+import SeccionRegistro from "../SeccionRegistro.astro";
+import CampoFechaNacimiento from "../CampoFechaNacimiento.astro";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
+---
+
+<SeccionRegistro titulo="SocioDemográficos">
+    <div class="flex flex-col space-y-4">
+        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
+            <div class="flex grow flex-col">
+                <label for="nombre" class="text-lg font-medium text-gray-300">Nombre completo:</label>
+                <input type="text" id="nombre" name="nombre" value={paciente?.nombre} required class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+            </div>
+            
+            <div class="flex grow flex-col md:w-1/3">
+                <label for="telefono" class="text-lg font-medium text-gray-300">Teléfono:</label>
+                <input type="number" id="telefono" name="telefono" value={paciente?.telefono} placeholder="Ej. 999 123 4567" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-500 transition-all">
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
+            <div class="flex grow flex-col md:w-1/2"> 
+                <CampoFechaNacimiento valor={paciente?.fecha_nacimiento} />
+            </div>
+            <div class="flex grow flex-col md:w-1/2"> 
+                <label for="genero" class="text-lg font-medium text-gray-300">Género:</label>
+                <select id="genero" name="genero" required class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all appearance-none cursor-pointer">
+                    <option class="bg-gray-900 text-gray-400" value="" disabled selected={!paciente?.genero}>Seleccionar</option>
+                    <option class="bg-gray-900" value="masculino" selected={paciente?.genero === "masculino"}>Masculino</option>
+                    <option class="bg-gray-900" value="femenino" selected={paciente?.genero === "femenino"}>Femenino</option>
+                    <option class="bg-gray-900" value="otro" selected={paciente?.genero === "otro"}>Otro</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
+            <div class="flex grow flex-col">
+                <label for="ocupacion" class="text-lg font-medium text-gray-300">Ocupación:</label>
+                <input type="text" id="ocupacion" name="ocupacion" value={paciente?.ocupacion} class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all">
+            </div>
+            <div class="flex grow flex-col">
+                <label for="escolaridad" class="text-lg font-medium text-gray-300">Escolaridad:</label>
+                <select id="escolaridad" name="escolaridad" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white transition-all appearance-none cursor-pointer">
+                    <option class="bg-gray-900 text-gray-400" value="" disabled selected={!paciente?.escolaridad}>Seleccionar</option>
+                    <option class="bg-gray-900" value="Primaria" selected={paciente?.escolaridad === "Primaria"}>Primaria</option>
+                    <option class="bg-gray-900" value="Secundaria" selected={paciente?.escolaridad === "Secundaria"}>Secundaria</option>
+                    <option class="bg-gray-900" value="Preparatoria" selected={paciente?.escolaridad === "Preparatoria"}>Preparatoria</option>
+                    <option class="bg-gray-900" value="Licenciatura" selected={paciente?.escolaridad === "Licenciatura"}>Licenciatura</option>
+                    <option class="bg-gray-900" value="Maestría" selected={paciente?.escolaridad === "Maestría"}>Maestría</option>
+                    <option class="bg-gray-900" value="Doctorado" selected={paciente?.escolaridad === "Doctorado"}>Doctorado</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="flex flex-col md:flex-row gap-4 md:gap-7">
+            <div class="flex grow flex-col gap-2">
+                <label class="text-sm font-medium text-gray-300">Referencia (Referido por)</label>
+                <div class="relative">
+                    <select name="referencia" class="w-full bg-gray-900/50 border border-gray-700 text-white p-3 rounded-xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none appearance-none transition-all cursor-pointer">
+                        <option value="" disabled selected={!paciente?.referencia}>Selecciona una opción</option>
+                        <option value="Servicio Medico" selected={paciente?.referencia === "Servicio Medico"}>Servicio Médico</option>
+                        <option value="Privado" selected={paciente?.referencia === "Privado"}>Privado</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</SeccionRegistro>

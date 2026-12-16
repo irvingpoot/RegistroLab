@@ -5,6 +5,7 @@
  * El usuario captura los tres campos visibles, pero al servidor sigue llegando
  * `fecha_nacimiento` como YYYY-MM-DD mediante el input oculto `#fecha_nacimiento`.
  * Ids esperados: nac_dia, nac_mes, nac_anio, fecha_nacimiento.
+ * Sirve para alta y edición: al iniciar vuelve a sincronizar el input oculto con lo que traiga la página.
  */
 
 import { limpiarError, marcarError } from "./validacion-envio";
@@ -46,6 +47,8 @@ export function initFechaNacimiento(): { validar: () => string | null } {
             el.value = el.value.replace(/\D/g, "");
         }),
     );
+
+    sincronizar();
 
     const alCambiar = () => {
         sincronizar();
