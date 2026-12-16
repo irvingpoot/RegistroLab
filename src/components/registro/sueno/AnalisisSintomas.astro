@@ -6,12 +6,19 @@
 
 import SeccionRegistro from "../SeccionRegistro.astro";
 import SintomaGroup from "../../SintomaGroup.astro";
+interface Props {
+    sintomas?: Record<string, any>[] | null;
+}
+
+const { sintomas } = Astro.props;
 ---
 
 <SeccionRegistro titulo="Análisis de síntomas">
 
     <div id="lista-sintomas" class="space-y-8">
-        <SintomaGroup numero={1} />
+        {sintomas?.length
+            ? sintomas.map((s, idx) => <SintomaGroup numero={idx + 1} data={s} />)
+            : <SintomaGroup numero={1} />}
     </div>
 
     <div class="mt-4 flex justify-end">

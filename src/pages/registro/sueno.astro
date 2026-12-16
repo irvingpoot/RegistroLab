@@ -105,6 +105,7 @@ import BotonSubir from "../../components/BotonSubir.astro";
             alEnviar: crearEnvioRegistro({
                 endpoint: "/api/registro/sueno",
                 destino: (id) => `/paciente/sueno/${id}`,
+                espera: 2000
             }),
         });
     });

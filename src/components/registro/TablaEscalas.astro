@@ -7,6 +7,7 @@
  * Props:
  * - escalas: lista de escalas (p. ej. ESCALAS_SUENO de data/escalas-sueno.ts).
  * - titulo:  encabezado de la sección.
+ * - <slot />: contenido extra al final de la sección (p. ej. «Otros puntajes» en la edición de sueño).
  * - valores: puntajes guardados (`<escala>_<fase>`) para precargar en la edición.
  * - etiquetas: nombre a mostrar por escala (si falta, se usa la clave sin guiones bajos).
  * - sangriaEtiqueta: `true` (por defecto) deja padding a ambos lados de la etiqueta; `false` solo a la derecha.
@@ -60,4 +61,5 @@ const CLASE_ETIQUETA = sangriaEtiqueta
             </tbody>
         </table>
     </div>
+    <slot />
 </SeccionRegistro>

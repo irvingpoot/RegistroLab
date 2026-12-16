@@ -54,7 +54,7 @@ export async function crearPaciente({ paciente, sintomas, puntajesExtra }: Regis
 export async function obtenerPacienteParaEdicion(id: string | number) {
     const { data, error } = await supabase
         .from("pacientes")
-        .select("*, pacientes_sintomas(*)")
+        .select("*, pacientes_sintomas(*), pacientes_puntajes_extra(*)")
         .eq("id", id)
         .single();
 
@@ -65,9 +65,30 @@ export async function obtenerPacienteParaEdicion(id: string | number) {
 export interface ActualizacionPaciente {
     paciente: Record<string, unknown>;
     sintomas: SintomaRegistro[];
+    puntajesExtra?: PuntajeExtraRegistro[];
 }
 
-export async function actualizarPaciente(id: string | number, { paciente, sintomas }: ActualizacionPaciente) {
+type TablaDeLista = "pacientes_sintomas" | "pacientes_puntajes_extra";
+
+async function reemplazarFilas(tabla: TablaDeLista, pacienteId: string | number, filas: object[]) {
+    const { data: previas, error: errorLectura } = await supabase.from(tabla).select("id").eq("paciente_id", pacienteId);
+    if (errorLectura) throw errorLectura;
+
+    if (filas.length > 0) {
+        const { error: errorInsertar } = await supabase
+            .from(tabla)
+            .insert(filas.map((f) => ({ paciente_id: pacienteId, ...f })));
+        if (errorInsertar) throw errorInsertar;
+    }
+
+    const idsPrevios = (previas ?? []).map((fila: { id: string | number }) => fila.id);
+    if (idsPrevios.length > 0) {
+        const { error: errorBorrar } = await supabase.from(tabla).delete().in("id", idsPrevios);
+        if (errorBorrar) throw errorBorrar;
+    }
+}
+
+export async function actualizarPaciente(id: string | number, { paciente, sintomas, puntajesExtra }: ActualizacionPaciente) {
     const { data: actualizado, error: errorPaciente } = await supabase
         .from("pacientes")
         .update(paciente)
@@ -77,15 +98,8 @@ export async function actualizarPaciente(id: string | number, { paciente, sintom
 
     if (errorPaciente) throw errorPaciente;
 
-    const { error: errorBorrado } = await supabase.from("pacientes_sintomas").delete().eq("paciente_id", actualizado.id);
-    if (errorBorrado) throw errorBorrado;
-
-    if (sintomas.length > 0) {
-        const { error: errorSintomas } = await supabase
-            .from("pacientes_sintomas")
-            .insert(sintomas.map((s) => ({ paciente_id: actualizado.id, ...s })));
-        if (errorSintomas) throw errorSintomas;
-    }
+    await reemplazarFilas("pacientes_sintomas", actualizado.id, sintomas);
+    if (puntajesExtra) await reemplazarFilas("pacientes_puntajes_extra", actualizado.id, puntajesExtra);
 
     return actualizado;
 }

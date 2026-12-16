@@ -4,6 +4,8 @@
  * (pages/registro/sueno.astro) en los objetos que guarda `registro.service.ts`.
  *
  * No toca la base de datos: solo lee y transforma campos.
+ * - `construirDatosSueno`: campos del expediente (los que se guardan tanto al registrar como al editar).
+ * - `construirPacienteSueno`: alta; agrega `tipo_paciente` y `registrado_por`.
  * Síntomas y puntajes extra (tablas 1:N, comunes con ánimo) están en utils/registro/comunes.ts;
  * se re-exportan aquí para no romper los imports existentes.
  */
@@ -15,13 +17,11 @@ import { ESCALAS_SUENO } from "../../data/escalas-sueno";
 export { construirSintomas, construirPuntajesExtra } from "./comunes";
 export type { SintomaRegistro, PuntajeExtraRegistro } from "./comunes";
 
-export function construirPacienteSueno(data: FormData, registradoPor: string) {
+export function construirDatosSueno(data: FormData) {
     const fechaNacimiento = getRaw(data, "fecha_nacimiento");
     const getHora = (campo: string) => getStr(data, campo) || null;
 
     return {
-        tipo_paciente: "sueno",
-
         nombre: getRaw(data, "nombre"),
         telefono: getRaw(data, "telefono"),
         edad: calcularEdad(fechaNacimiento),
@@ -70,7 +70,13 @@ export function construirPacienteSueno(data: FormData, registradoPor: string) {
         ...parseFarmacos(data),
 
         ...parsePuntajes(data, ESCALAS_SUENO),
+    };
+}
 
+export function construirPacienteSueno(data: FormData, registradoPor: string) {
+    return {
+        tipo_paciente: "sueno",
+        ...construirDatosSueno(data),
         registrado_por: registradoPor,
     };
 }

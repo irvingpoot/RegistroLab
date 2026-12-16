@@ -2,20 +2,29 @@
 
 /**
  * @component PuntajeExtraGroup
- * @description Contenedor dinámico para gestionar pruebas psicométricas personalizadas (Extras).
+ * @description Fila dinámica para pruebas psicométricas personalizadas (Extras): nombre y puntajes
+ * Pre / Inter / Post, igual que las escalas fijas.
  * * CASO DE USO:
  * - Permite al usuario registrar pruebas que no están en el esquema estándar (ej: "Beck", "Moca").
- * - Funciona en modo "Creación" (inicia vacío) y modo "Edición" (pre-llena los inputs).
+ * - Funciona en modo "Creación" (inicia vacía) y modo "Edición" (pre-llena los inputs con `data`).
  * * ESTRUCTURA DE DATOS:
- * - Genera inputs matriciales para 4 campos: Nombre, Pre, Inter, Post.
- * - Los inputs tienen el atributo `name="extra_prueba_X[]"` para ser procesados como Arrays en el backend.
+ * - Cuatro campos por fila, que se procesan como arreglos paralelos en el servidor
+ *   (`parsePuntajesExtra`, utils/form-data.ts): `extra_prueba_nombre`, `extra_prueba_pre`,
+ *   `extra_prueba_inter` y `extra_prueba_post`.
  * * PROPS:
- * @prop {Array} [extras=[]] - Array de objetos con los datos existentes. Si se omite, el componente asume que es un registro nuevo.
+ * @prop {string} [className] - Clases extra para el contenedor (p. ej. la plantilla oculta o `puntaje-extra-item`).
+ * @prop {object} [data] - Fila guardada de `pacientes_puntajes_extra`
+ *   (`nombre_prueba`, `puntaje_pre`, `puntaje_inter`, `puntaje_post`). Si se omite, la fila inicia vacía.
  */
 
 interface Props {
     className?: string;
-    data?: { nombre_prueba?: string; puntaje?: number | null };
+    data?: {
+        nombre_prueba?: string;
+        puntaje_pre?: number | null;
+        puntaje_inter?: number | null;
+        puntaje_post?: number | null;
+    };
 }
 const { className = "", data = {} } = Astro.props;
 ---
@@ -30,8 +39,18 @@ const { className = "", data = {} } = Astro.props;
         <input type="text" name="extra_prueba_nombre" value={data.nombre_prueba || ''} class="w-full p-2 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white placeholder-gray-600 text-sm">
     </div>
 
-    <div class="flex flex-col w-full md:w-32">
-        <label class="text-xs font-medium text-gray-400 mb-1">Puntaje</label>
-        <input type="number" name="extra_prueba_valor" value={data.puntaje ?? ''} class="w-full p-2 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-center font-mono text-sm">
+    <div class="flex flex-col w-full md:w-24">
+        <label class="text-xs font-medium text-gray-400 mb-1">Pre</label>
+        <input type="number" name="extra_prueba_pre" value={data.puntaje_pre ?? ''} class="w-full p-2 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-center font-mono text-sm">
+    </div>
+
+    <div class="flex flex-col w-full md:w-24">
+        <label class="text-xs font-medium text-gray-400 mb-1">Inter</label>
+        <input type="number" name="extra_prueba_inter" value={data.puntaje_inter ?? ''} class="w-full p-2 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-center font-mono text-sm">
+    </div>
+
+    <div class="flex flex-col w-full md:w-24">
+        <label class="text-xs font-medium text-gray-400 mb-1">Post</label>
+        <input type="number" name="extra_prueba_post" value={data.puntaje_post ?? ''} class="w-full p-2 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-center font-mono text-sm">
     </div>
 </div>

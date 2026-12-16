@@ -4,6 +4,8 @@
  * (sueño y ánimo): síntomas (1:N) y puntajes extra (1:N).
  */
 
+import { parsePuntajesExtra, type PuntajeExtra } from "../form-data";
+
 export interface SintomaRegistro {
     sintoma: string;
     temporalidad: string;
@@ -11,10 +13,7 @@ export interface SintomaRegistro {
     gravedad: string;
 }
 
-export interface PuntajeExtraRegistro {
-    nombre_prueba: string;
-    puntaje: number | null;
-}
+export type PuntajeExtraRegistro = PuntajeExtra;
 
 export function construirSintomas(data: FormData): SintomaRegistro[] {
     const sintomas = data.getAll("sintoma");
@@ -32,15 +31,4 @@ export function construirSintomas(data: FormData): SintomaRegistro[] {
         .filter((s) => s.sintoma.trim() !== "");
 }
 
-export function construirPuntajesExtra(data: FormData): PuntajeExtraRegistro[] {
-    const nombres = data.getAll("extra_prueba_nombre");
-    const valores = data.getAll("extra_prueba_valor");
-
-    return nombres
-        .map((nombre, index): PuntajeExtraRegistro | null => {
-            if (!nombre.toString().trim()) return null;
-            const valor = valores[index] ? parseInt(valores[index].toString()) : null;
-            return { nombre_prueba: nombre.toString(), puntaje: valor };
-        })
-        .filter((item): item is PuntajeExtraRegistro => item !== null);
-}
+export const construirPuntajesExtra = (data: FormData): PuntajeExtraRegistro[] => parsePuntajesExtra(data);

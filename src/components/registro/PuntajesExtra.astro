@@ -1,0 +1,34 @@
+---
+/**
+ * @file components/registro/PuntajesExtra.astro
+ * @description «Otros Puntajes»: pruebas adicionales con nombre y puntaje (tabla 1:N
+ * `pacientes_puntajes_extra`). Va dentro de <TablaEscalas> (slot).
+ *
+ * - Una plantilla oculta (`.puntaje-extra-template`) que clona `#btn-add-puntaje`.
+ * - Una fila por cada puntaje guardado (`extras`).
+ * La lógica de agregar/eliminar está en utils/client/registro/listas-dinamicas.ts (`initPuntajesExtra`).
+ */
+
+import PuntajeExtraGroup from "../PuntajeExtraGroup.astro";
+
+interface Props {
+    extras?: Record<string, any>[] | null;
+}
+
+const { extras } = Astro.props;
+---
+
+<div class="border-t border-gray-800 pt-6">
+    <h3 class="text-lg font-medium text-gray-300 mb-4">Otros Puntajes</h3>
+    <div id="lista-puntajes-extra" class="space-y-4">
+        <PuntajeExtraGroup className="puntaje-extra-template hidden" />
+        {(extras ?? []).map((extra) => (
+            <PuntajeExtraGroup className="puntaje-extra-item" data={extra} />
+        ))}
+    </div>
+    <div class="mt-4">
+        <button type="button" id="btn-add-puntaje" class="flex items-center gap-2 text-sm font-medium text-blue-400 hover:text-white border border-blue-500/30 hover:bg-blue-600/20 px-4 py-2 rounded-lg cursor-pointer">
+            <span class="text-xl leading-none">+</span> Agregar otro puntaje
+        </button>
+    </div>
+</div>

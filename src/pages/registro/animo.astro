@@ -104,6 +104,7 @@ import { ESCALAS_ANIMO, ETIQUETAS_ANIMO } from "../../data/escalas-animo"
             alEnviar: crearEnvioRegistro({
                 endpoint: "/api/registro/animo",
                 destino: (id) => `/paciente/animo/${id}`,
+                espera: 2000,
             }),
         });
     });

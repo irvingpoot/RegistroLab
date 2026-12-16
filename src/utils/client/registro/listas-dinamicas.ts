@@ -3,12 +3,6 @@
  * @description Listas con N elementos del registro: síntomas y puntajes extra.
  */
 
-/**
- * Síntomas: lista `#lista-sintomas` de `.sintoma-group` (renderizados por el servidor o clonados con
- * `#btn-add-sintoma`). Se puede eliminar cualquier síntoma, pero siempre debe quedar al menos uno:
- * el botón de eliminar solo se muestra cuando hay más de uno y, si aun así se intenta borrar el
- * último, se avisa. Al agregar o eliminar se renumeran los títulos.
- */
 export function initListaSintomas() {
     const btnAdd = document.getElementById("btn-add-sintoma");
     const lista = document.getElementById("lista-sintomas");
@@ -57,18 +51,21 @@ export function initPuntajesExtra() {
     const plantilla = document.querySelector(".puntaje-extra-template");
     if (!btnAdd || !lista || !plantilla) return;
 
+    lista.querySelectorAll(".puntaje-extra-item .btn-delete-puntaje").forEach((b) => b.classList.remove("hidden"));
+
+    lista.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest(".btn-delete-puntaje");
+        if (!btn) return;
+        (btn.closest(".puntaje-extra-group") ?? btn.closest(".puntaje-extra-item"))?.remove();
+    });
+
     btnAdd.addEventListener("click", () => {
         const clone = plantilla.cloneNode(true) as HTMLElement;
 
         clone.classList.remove("hidden", "puntaje-extra-template");
         clone.classList.add("puntaje-extra-item");
         clone.querySelectorAll("input").forEach((i: HTMLInputElement) => (i.value = ""));
-
-        const btnDelete = clone.querySelector(".btn-delete-puntaje");
-        if (btnDelete) {
-            btnDelete.classList.remove("hidden");
-            btnDelete.addEventListener("click", () => clone.remove());
-        }
+        clone.querySelector(".btn-delete-puntaje")?.classList.remove("hidden");
 
         lista.appendChild(clone);
     });

@@ -5,13 +5,19 @@
  */
 
 import SeccionRegistro from "../SeccionRegistro.astro";
+
+interface Props {
+    paciente?: Record<string, any> | null;
+}
+
+const { paciente } = Astro.props;
 ---
 
 <SeccionRegistro titulo="Historia clinica">
     <div class="flex flex-col space-y-4">
         <div class="flex flex-col">
             <label for="antecedentes" class="text-lg font-medium text-gray-300">Antecedentes familiares y Personales</label>
-            <textarea id="antecedentes" name="antecedentes" rows="4" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all"></textarea>
+            <textarea id="antecedentes" name="antecedentes" rows="4" class="mt-1 p-3 border border-gray-700 bg-gray-900/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-white transition-all">{paciente?.antecedentes}</textarea>
         </div>
     </div>
 </SeccionRegistro>

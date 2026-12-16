@@ -11,7 +11,7 @@ export interface DatosExito {
     espera?: number;
 }
 
-export function mostrarExito({ nombre, destino, espera = 2500 }: DatosExito) {
+export function mostrarExito({ nombre, destino, espera = 2000 }: DatosExito) {
     const modal = document.getElementById("modal-exito");
     if (!modal) {
         window.location.replace(destino);
