@@ -2,7 +2,7 @@ export const currentVersion = "4.6.2";
 
 export const isMajorUpdate = false;
 
-export const updateDate = "16 de diciembre del 2026";
+export const updateDate = "28 de diciembre del 2026";
 
 type Changes = {
     title: string;
@@ -12,18 +12,18 @@ type Changes = {
 
 export const changes: Changes[] = [
     {
-        title: "Registro de pacientes",
-        description: "Se refactorizó la lógica de guardado de pacientes para mejorar la eficiencia y reducir errores en el proceso de registro.",
+        title: "Edición de usuarios",
+        description: "Ahora es posible editar el nombre y apellidos de los usuarios.",
         type: "fix"
     },
     {
-        title: "Edición de pacientes",
-        description: "Se refactorizó la lógica de guardado de pacientes para mejorar la eficiencia y reducir errores en el proceso de edición.",
-        type: "fix"
+        title: "Botón de subir",
+        description: "Se implementó el botón de subir en las páginas faltantes que lo necesitaban.",
+        type: "style"
     },
     {
-        title: "Modales de confirmación",
-        description: "Se rediseñaron los modales de confirmación para mejorar la experiencia del usuario y hacerlos más intuitivos e informativos.",
+        title: "Logo y metadatos",
+        description: "Se modificaron los metadatos del sitio web para mostrarse correctamente en hipervinculos. Además de cambiar el logo.",
         type: "style"
     },
 ];

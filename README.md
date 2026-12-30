@@ -1,176 +1,217 @@
 <div align="center">
 
-<img src="https://astro.build/assets/press/astro-icon-light.png" width="80" alt="RegistroLab Logo" />
+<img src="docs/banner.svg" alt="RegistroLab · Laboratorio del Sueño" width="100%" />
 
-# 🧪 RegistroLab
+<br />
 
-**Gestión moderna de pacientes y registros de laboratorio**
+**La plataforma clínica del Laboratorio del Sueño.**
+Registra, agenda, evalúa y da seguimiento a cada paciente, de la primera cita al alta.
 
-[![Astro](https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Clerk](https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)](https://clerk.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)](https://pnpm.io/)
+<br />
 
-[![Deploy](https://img.shields.io/badge/▲_Vercel-Live-black?style=flat-square&logo=vercel)](https://pacientes-lab.vercel.app)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Abrir la app](https://img.shields.io/badge/▲_Abrir_la_app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://pacientes-lab.vercel.app)
+&nbsp;
+[![Versión](https://img.shields.io/badge/versión-4.6.2-5b8cff?style=for-the-badge)](src/data/changelog.ts)
 
-[🐛 Reportar bug](https://github.com/irvingpoot/RegistroLab/issues) · [💡 Solicitar feature](https://github.com/irvingpoot/RegistroLab/issues)
+![Astro](https://img.shields.io/badge/Astro_5-FF5D01?style=flat-square&logo=astro&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Clerk](https://img.shields.io/badge/Clerk-6C47FF?style=flat-square&logo=clerk&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white)
+
+<sub>[Qué hace](#-qué-hace) · [Roles](#-roles-y-accesos) · [Arquitectura](#-arquitectura) · [Instalación](#-instalación) · [Estructura](#-estructura) · [Despliegue](#-despliegue)</sub>
 
 </div>
 
----
+<br />
 
-## 📖 Descripción
+## 🌙 Qué hace
 
-**RegistroLab** es una aplicación web para la **gestión de pacientes y registros de laboratorio**, construida con un stack moderno centrado en rendimiento y experiencia de usuario. Ofrece autenticación segura mediante Clerk, una interfaz adaptable con TailwindCSS y un despliegue optimizado gracias a Astro.
+RegistroLab reemplaza hojas de cálculo y documentos sueltos con un flujo único y ordenado. Todo el ciclo clínico vive en la misma aplicación.
 
-> Ideal como base sólida para proyectos que requieran autenticación, diseño responsive y despliegue eficiente en la nube.
+<table>
+<tr>
+<td width="50%" valign="top">
 
----
+### 🛌 Expediente de sueño
+Registro completo del paciente con historia clínica, hábitos, alteraciones del sueño, antropometría y consumo de sustancias. Escalas clínicas medidas en tres momentos: **Pre**, **Inter** y **Post** tratamiento.
 
-## ✨ Características
+`Epworth` · `PSQI` · `ISI` · `STOP-Bang` · `Berlin` · `Hamilton D/A` · `DBI`
 
-- 🔐 **Autenticación segura** con Clerk (login, registro, gestión de sesiones)
-- 🎨 **UI moderna y responsiva** usando TailwindCSS
-- ⚡ **Rendimiento óptimo** gracias a la arquitectura de islas de Astro
-- 🗂️ **Gestión de registros** de pacientes de laboratorio
-- 🌍 **Desplegado en Vercel** con integración continua
+</td>
+<td width="50%" valign="top">
 
----
+### 🧠 Expediente de estado de ánimo
+Flujo propio para pacientes con trastornos del ánimo: diagnóstico, riesgo suicida, síntomas latentes, fármacos y seguimiento de sesiones **TMS**.
 
-## 🛠️ Stack tecnológico
+`Beck` · `BAI` · `BANFE` · `Hamilton D/A` · `ISI`
 
-| Tecnología | Uso |
-|---|---|
-| [Astro](https://astro.build/) | Framework principal de frontend |
-| [TailwindCSS](https://tailwindcss.com/) | Estilos utilitarios y diseño |
-| [Clerk](https://clerk.com/) | Autenticación y gestión de usuarios |
-| [Supabase](https://supabase.com/) | Base de datos y backend (PostgreSQL) |
-| [TypeScript](https://www.typescriptlang.org/) | Tipado estático |
-| [pnpm](https://pnpm.io/) | Gestor de paquetes |
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
----
+### 📲 Cuestionarios remotos
+Genera un enlace único por paciente y fase. El paciente responde desde su celular, sin cuenta ni instalación, y las respuestas llegan al expediente.
 
-## 🚀 Inicio rápido
+`Epworth` · `Berlin` · `PSQI` · `Posición al dormir`
 
-### Prerrequisitos
+</td>
+<td width="50%" valign="top">
 
-- **Node.js** `>= 18`
-- **pnpm** instalado globalmente
+### 📅 Agenda y horarios
+Citas individuales, sesiones múltiples y citas mixtas. Bloques de horario por psicólogo, días inhábiles, eventos del día y exportación de citas.
 
-```bash
-npm install -g pnpm
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📊 Reportes y estadísticas
+Gráficas de evolución por paciente, panel de estadísticas del laboratorio y generador de reportes: poligrafía, hábitos, noches de sueño y más, con exportación a **Word** y **Excel**.
+
+</td>
+<td width="50%" valign="top">
+
+### ⏳ Lista de espera y pendientes
+Registro de lista de espera con validaciones, tablero de tareas por usuario con historial, notificaciones y un gestor de servicios y precios.
+
+</td>
+</tr>
+</table>
+
+<br />
+
+## 🔐 Roles y accesos
+
+El acceso se controla en el servidor con un middleware, no solo ocultando botones. Los permisos tienen una única fuente de verdad en [`src/lib/permisos.ts`](src/lib/permisos.ts).
+
+| Rol | Alcance |
+|:--|:--|
+| 🧑‍⚕️ **Psicólogo** | Acceso clínico completo: expedientes, registro, reportes, cuestionarios y notificaciones |
+| 🗂️ **Recepción** | Dashboard, citas, lista de espera, gestor y estadísticas. Sin acceso a expedientes clínicos |
+| 🛡️ **Admin** | Todo lo anterior, más usuarios, servicios y horarios |
+| 🚫 **Deshabilitado** | Redirigido a una página pública de sin acceso |
+
+<br />
+
+## 🧩 Arquitectura
+
+```mermaid
+flowchart LR
+    U([👤 Usuario]) --> M{{🛡️ Middleware<br/>Clerk + roles}}
+    P([📱 Paciente<br/>enlace con token]) --> Q[Cuestionarios<br/>remotos]
+    M --> A[🚀 Astro SSR<br/>páginas + API routes]
+    Q --> A
+    A --> S[(🗄️ Supabase<br/>PostgreSQL)]
+    A --> R[📄 Word · Excel<br/>reportes]
+    A --> G[📈 Chart.js<br/>gráficas]
 ```
 
-### Instalación
+- **Astro en modo servidor** (`output: "server"`) con adaptador de **Vercel**.
+- **Clerk** para sesiones, con interfaz en español de México y tema oscuro.
+- **Supabase** como base de datos; el acceso vive en una capa de servicios (`src/services`).
+- **Límite de intentos** en los formularios públicos para frenar abuso.
+- **Registro de cambios** integrado: cada versión muestra sus novedades dentro de la app.
+
+<br />
+
+## ⚡ Instalación
+
+**Requisitos:** Node.js 18 o superior y [pnpm](https://pnpm.io).
 
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/irvingpoot/RegistroLab.git
 cd RegistroLab
-
-# 2. Instalar dependencias
 pnpm install
-
-# 3. Configurar variables de entorno
-cp .env.example .env
 ```
 
-### Variables de entorno
-
-Crea un archivo `.env` en la raíz del proyecto con las siguientes claves (obtenidas desde el [dashboard de Clerk](https://dashboard.clerk.com/)):
+Crea un archivo `.env` en la raíz con tus credenciales:
 
 ```env
+# Clerk · dashboard.clerk.com
 PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
 
+# Supabase · supabase.com/dashboard
 PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_KEY=...
+
+# Opcional: usuario de Clerk sin acceso al módulo de tareas
+ID_RESTRINGIDO=user_...
 ```
 
-### Ejecutar en desarrollo
+Inicia el servidor de desarrollo:
 
 ```bash
 pnpm dev
 ```
 
-Abre [http://localhost:4321](http://localhost:4321) en tu navegador 🎉
+Abre **http://localhost:4321** y listo.
 
----
+<details>
+<summary><b>📜 Scripts disponibles</b></summary>
 
-## 📜 Scripts disponibles
+<br />
 
-```bash
-pnpm dev        # Servidor de desarrollo con hot-reload
-pnpm build      # Compilación optimizada para producción
-pnpm preview    # Vista previa del build de producción
-pnpm astro      # CLI de Astro para tareas adicionales
-```
+| Comando | Qué hace |
+|:--|:--|
+| `pnpm dev` | Servidor de desarrollo con recarga en vivo |
+| `pnpm build` | Compila para producción |
+| `pnpm preview` | Previsualiza el build de producción |
+| `pnpm astro` | CLI de Astro |
 
----
+</details>
 
-## 📂 Estructura del proyecto
+> [!IMPORTANT]
+> Esta aplicación maneja **datos clínicos sensibles**. Nunca subas tu `.env` al repositorio, usa llaves distintas para desarrollo y producción, y no compartas capturas con información real de pacientes.
 
-```
+<br />
+
+## 🗂️ Estructura
+
+```text
 RegistroLab/
-├── public/                 # Archivos estáticos (favicon, imágenes públicas)
-├── src/
-│   ├── assets/             # Recursos (imágenes, íconos, fuentes)
-│   ├── components/         # Componentes reutilizables de UI
-│   ├── layouts/            # Plantillas base de las páginas
-│   └── pages/              # Rutas y páginas del sitio
-├── .env                    # Variables de entorno (no commitear)
-├── astro.config.mjs        # Configuración de Astro
-├── tailwind.config.js      # Configuración de TailwindCSS
-├── tsconfig.json           # Configuración de TypeScript
-└── package.json            # Dependencias y scripts
+├── public/                  Logo y archivos estáticos
+└── src/
+    ├── pages/               Rutas: dashboard, citas, registro, reportes, cuestionarios…
+    │   └── api/             Endpoints del servidor (registro, citas, exportaciones)
+    ├── components/          Interfaz: registro, reportes, horario, íconos
+    ├── services/            Acceso a datos con Supabase
+    ├── lib/                 Permisos, horarios, rate limit, cliente de Supabase
+    ├── data/                Escalas, fases, cuestionarios y changelog
+    ├── utils/               Cálculos, formato, validaciones y lógica de cliente
+    ├── layouts/             Plantillas base
+    ├── styles/              CSS global y de formularios
+    └── middleware.ts        Protección de rutas y control de roles
 ```
 
----
+<br />
 
-## 🚢 Despliegue
+## 🚀 Despliegue
 
-El proyecto está configurado para desplegarse en **Vercel** de forma automática.
+El proyecto está listo para **Vercel**.
 
-1. Conecta tu repositorio en [vercel.com](https://vercel.com)
-2. Agrega las variables de entorno en el panel de Vercel
-3. ¡Listo! Cada push a `main` desplegará automáticamente
+1. Importa el repositorio en [vercel.com](https://vercel.com/new).
+2. Agrega las variables de entorno de la sección de instalación.
+3. Cada push a `main` se despliega automáticamente.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/irvingpoot/RegistroLab)
+<br />
 
----
+## 🗺️ Cómo está organizado el trabajo
 
-## 🔗 Versiones del proyecto
+Cada versión documenta sus cambios en [`src/data/changelog.ts`](src/data/changelog.ts) y se muestra a los usuarios dentro de la app, clasificados como **novedad**, **corrección** o **mejora visual**.
 
-| Versión | Repositorio | Descripción |
-|---|---|---|
-| 🖥️ Desktop | [RegistroLab - Desktop](https://github.com/irvingpoot/RegistroLab-Desktop) | App instalable para Windows |
-| 🌐 Web | Este repositorio | Desplegada en Vercel |
-
----
-
-## 🤝 Contribuciones
-
-¡Las contribuciones son bienvenidas! Si tienes ideas o encuentras algún bug:
-
-1. Haz **fork** del repositorio
-2. Crea una rama: `git checkout -b feature/mi-nueva-feature`
-3. Commitea tus cambios: `git commit -m 'feat: agrega nueva feature'`
-4. Haz push: `git push origin feature/mi-nueva-feature`
-5. Abre un **Pull Request**
-
----
-
-## 👤 Autor
-
-**Irving Poot**
-
-[![GitHub](https://img.shields.io/badge/GitHub-@irvingpoot-181717?style=flat-square&logo=github)](https://github.com/irvingpoot)
+<br />
 
 ---
 
 <div align="center">
-  <sub>Hecho con ❤️ usando Astro + TailwindCSS + Clerk + Supabase</sub>
+
+Hecho con dedicación por **[Irving Poot](https://github.com/irvingpoot)**
+
+<sub>Astro · Tailwind · Clerk · Supabase</sub>
+
 </div>
