@@ -25,6 +25,7 @@ import { crearCita, getDiasBloqueadosDesdeHoy } from "../services/citas.service"
 import DownTriangle from "../components/icons/DownTriangle.astro";
 import AlertModal from "../components/AlertModal.astro";
 import { eliminarDeEspera } from "../services/lista-espera.service";
+import BotonSubir from "../components/BotonSubir.astro";
 
 const user = await Astro.locals.currentUser();
 const nombreRegistrador = user
@@ -288,7 +289,8 @@ const listaInhabiles = await getDiasBloqueadosDesdeHoy();
             </div>
         </form>
     </main>
-
+    
+    <BotonSubir />
     <AlertModal />
 </Layout>
 

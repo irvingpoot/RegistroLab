@@ -46,6 +46,8 @@ if (Astro.request.method === "POST") {
         if (action === "editar_usuario") {
             const userId = formData.get("user_id") as string;
             await actualizarUsuario(Astro, userId, {
+                nombre:   formData.get("nombre") as string,
+                apellido: formData.get("apellido") as string,
                 username: formData.get("username") as string,
                 rol:      formData.get("rol") as "psicologo" | "recepcion" | "deshabilitado",
                 puedeAtender: formData.get("puedeAtender") === "on",
@@ -180,7 +182,7 @@ const usuarios = await listarUsuarios(Astro);
                                 <div class="flex justify-end gap-1">
                                     <button
                                         type="button"
-                                        onclick={`abrirModalEditar('${u.id}', ${JSON.stringify(u.username)}, ${JSON.stringify(u.rol ?? "")}, ${u.puedeAtender})`}
+                                        onclick={`abrirModalEditar(${JSON.stringify({ id: u.id, firstName: u.firstName, lastName: u.lastName, username: u.username, rol: u.rol ?? "", puedeAtender: u.puedeAtender })})`}
                                         class="p-2 text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors cursor-pointer"
                                         title="Editar usuario"
                                     >
@@ -222,6 +224,17 @@ const usuarios = await listarUsuarios(Astro);
             <form method="POST" class="flex flex-col gap-4">
                 <input type="hidden" name="action" value="editar_usuario" />
                 <input type="hidden" name="user_id" id="editar-user-id" />
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editar-nombre" class="text-xs text-gray-400 mb-1 block">Nombre</label>
+                        <input required name="nombre" id="editar-nombre" class="w-full p-3 border border-gray-700 bg-gray-900/50 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label for="editar-apellido" class="text-xs text-gray-400 mb-1 block">Apellido</label>
+                        <input required name="apellido" id="editar-apellido" class="w-full p-3 border border-gray-700 bg-gray-900/50 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                </div>
 
                 <div>
                     <label class="text-xs text-gray-400 mb-1 block">Username</label>
@@ -334,8 +347,10 @@ const usuarios = await listarUsuarios(Astro);
 <script is:inline>
     let nombreEsperado = "";
 
-    function abrirModalEditar(userId, username, rol, puedeAtender) {
-        document.getElementById("editar-user-id").value = userId;
+    function abrirModalEditar({ id, firstName, lastName, username, rol, puedeAtender }) {
+        document.getElementById("editar-user-id").value = id;
+        document.getElementById("editar-nombre").value = firstName;
+        document.getElementById("editar-apellido").value = lastName;
         document.getElementById("editar-username").value = username;
         document.getElementById("editar-puede-atender").checked = puedeAtender;
 

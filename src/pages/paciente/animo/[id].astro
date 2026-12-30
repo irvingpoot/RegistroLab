@@ -44,6 +44,7 @@ import { getExpedienteAnimo } from "../../../services/expediente-animo.service";
 import { procesarAccionAnimo } from "../../../services/expediente-animo.actions";
 
 import "../../../styles/expediente.css";
+import BotonSubir from "../../../components/BotonSubir.astro";
 
 const { id } = Astro.params;
 
@@ -139,6 +140,8 @@ const NAV_LINKS = [
             <ZonaPeligro />
         </div>
     </main>
+
+    <BotonSubir />
 
     <ModalPuntajes
         paciente={paciente}

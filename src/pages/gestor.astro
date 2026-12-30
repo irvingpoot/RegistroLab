@@ -20,6 +20,7 @@ import ReturnButton from "../components/ReturnButton.astro";
 import ConfirmModal from "../components/ConfirmModal.astro";
 import { clerkClient } from "@clerk/astro/server";
 import SearchIcon from "../components/icons/SearchIcon.astro";
+import BotonSubir from "../components/BotonSubir.astro";
 
 let listaPsicologos: string[] = [];
 let listaRegistradores: string[] = [];
@@ -198,7 +199,9 @@ const atendidoPorOpciones = [...listaPsicologos, "Por asignar"];
         <div class="spacer spacer-bottom" aria-hidden="true"></div>
     </main>
 
+    
     <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl text-sm text-white shadow-2xl border opacity-0 pointer-events-none transition-opacity duration-300 max-w-[90vw] text-center"></div>
+    <BotonSubir />
     <ConfirmModal />
 </Layout>
 

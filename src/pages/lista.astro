@@ -29,6 +29,7 @@ import SearchIcon from "../components/icons/SearchIcon.astro"
 import CrossIcon from "../components/icons/CrossIcon.astro"
 import FaceIcon from "../components/icons/lista/FaceIcon.astro"
 import PatientNotFoundIcon from "../components/icons/PatientNotFoundIcon.astro"
+import BotonSubir from "../components/BotonSubir.astro"
 
 const busqueda = Astro.url.searchParams.get("q") || "";
 const filtroSueno = Astro.url.searchParams.get("sueno") || "";
@@ -336,6 +337,8 @@ const tipoActivo = filtroSueno ? "sueno" : filtroAnimo ? "animo" : null;
         </div>
 
     </main>
+
+    <BotonSubir />
 
     <PatientTypeModal />
 </Layout>
